@@ -12,6 +12,48 @@
 
 #include <storage/storage.h>
 
+#ifdef NULL
+#undef NULL
+#endif
+#define NULL nullptr
+
+#define START_READING(DEFAULT, TYPE) \
+    TYPE Result = DEFAULT; \
+    if (Path == NULL || JsonPath == NULL || FD == -1) goto Exit2; \
+    const int JFD = OpenOrCreateFile(Path, FD); \
+    if (JFD == -1) goto Exit2; \
+    if (lseek(JFD, 0, SEEK_SET) == -1) goto Exit; \
+    json_object *Root; \
+    json_object *Object = OpenOrCreateJson(JsonPath, &Root, JFD); \
+    json_object *Object2; \
+    json_object_object_get_ex(Object, JsonPath->Paths[JsonPath->Depth], &Object2);
+
+#define STOP_READING(DEFAULT, TYPE) \
+    json_object_put(Root); \
+    json_object_put(Object2); \
+    Exit: \
+    close(JFD); \
+    Exit2: \
+    FreeDataPath(Path); \
+    FreeDataPath(JsonPath); \
+    return (TYPE) Result;
+
+#define START_READING_2(DEFAULT) \
+    START_READING(DEFAULT, typeof(DEFAULT))
+
+#define STOP_READING_2(DEFAULT) \
+    STOP_READING(DEFAULT, typeof(DEFAULT))
+
+#define READ_FUNCTION_TEMPLATE(JFN, DEF, TYPE) \
+    { \
+    START_READING(DEF, TYPE) \
+    Result = JFN(Object2); \
+    STOP_READING(DEF, TYPE) \
+    }
+
+#define READ_FUNCTION_TEMPLATE_2(JFN, DEF) \
+    READ_FUNCTION_TEMPLATE(JFN, DEF, typeof(DEF))
+
 #define START_STORING \
     if (Path == NULL || JsonPath == NULL || FD == -1) goto Exit3; \
     const int JFD = OpenOrCreateFile(Path, FD); \
@@ -33,14 +75,35 @@
 
 #define STORE_FUNCTION_TEMPLATE(ARG, JFN) \
     { \
-    START_STORING; \
+    START_STORING \
     json_object *Object2 = JFN(ARG); \
     if (!Object2) goto Exit; \
     if (json_object_object_add(Object, JsonPath->Paths[JsonPath->Depth], Object2) != 0) json_object_put(Object2); \
-    STOP_STORING; \
+    STOP_STORING \
     }
 
 static void FreeDataPath(DataPath *Dp);
+
+int GetDataBool(DataPath *Path, DataPath *JsonPath, const int FD)
+    READ_FUNCTION_TEMPLATE_2(json_object_get_boolean, 0)
+
+double GetDataDouble(DataPath *Path, DataPath *JsonPath, const int FD)
+    READ_FUNCTION_TEMPLATE(json_object_get_double, 0.0, double)
+
+float GetDataFloat(DataPath *Path, DataPath *JsonPath, const int FD)
+    READ_FUNCTION_TEMPLATE(json_object_get_double, 0.0, float)
+
+int GetDataInt(DataPath *Path, DataPath *JsonPath, const int FD)
+    READ_FUNCTION_TEMPLATE_2(json_object_get_int, 0)
+
+long GetDataLong(DataPath *Path, DataPath *JsonPath, const int FD)
+    READ_FUNCTION_TEMPLATE_2(json_object_get_int, 0L)
+
+long long GetDataLongLong(DataPath *Path, DataPath *JsonPath, const int FD)
+    READ_FUNCTION_TEMPLATE_2(json_object_get_int64, 0LL)
+
+const char *GetDataString(DataPath *Path, DataPath *JsonPath, const int FD)
+    READ_FUNCTION_TEMPLATE(json_object_get_string, NULL, const char *);
 
 void StoreDataBool    (DataPath *Path, DataPath *JsonPath, const int FD, const int Bool)
     STORE_FUNCTION_TEMPLATE(Bool, json_object_new_boolean)
