@@ -36,6 +36,4 @@ struct FormitInstance
     FormitData      Storage;
 };
 
-void RefreshToken(FormitInstance *Instance);
-
 #endif
