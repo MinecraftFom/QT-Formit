@@ -20,6 +20,7 @@
     #define IS_BIG_ENDIAN    1
 #endif
 
+#include <data.h>
 #include <git.h>
 #include <stage.h>
 
@@ -32,6 +33,7 @@ struct FormitInstance
     GitClientInfo   ClientInfo;
     GitUserAuth    *GitUser;
     StagerInstance *Stager;
+    FormitData      Storage;
 };
 
 void RefreshToken(FormitInstance *Instance);
