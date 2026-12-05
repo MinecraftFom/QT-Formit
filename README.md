@@ -58,6 +58,7 @@ QT_QPA_PLATFORM=offscreen ./build/FOrMit --smoke
 | APK Build | 代码 push / 手动 | 构建 arm64 安卓安装包 |
 | Code Review | 代码 push / PR | cppcheck 静态检查 + `-Wall -Wextra` 警告报告（不拦截） |
 | Docs Review | markdown 变更 | markdownlint 检查文档规范 |
+| Commit Check | push / PR | commitlint 校验本次新增的提交信息是否符合 Conventional Commits（不追历史） |
 | Release | 推送 `v*` 标签 | 构建 Linux 压缩包 + APK，自动发布 GitHub Release |
 
 ## 隐私与安全

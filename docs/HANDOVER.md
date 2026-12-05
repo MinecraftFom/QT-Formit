@@ -88,7 +88,9 @@
 
 ## 7. 协作约定
 
-- 提交信息用英文，一个逻辑改动一个 commit
+- 提交信息遵循 Conventional Commits：`<type>(<scope>): <subject>`。type 用 `feat` / `fix` / `docs` / `chore` / `ci` / `refactor` / `test` / `build`（另接受 `perf` / `revert` / `style`）；scope 是小写模块名（`git` / `gui` / `api` / `storage` / `serialize` / `boot` / `logging` / `ci` / `docs`），完整对照表与书写细则见 [COMMIT_CONVENTION.md](COMMIT_CONVENTION.md)
+- subject 用英文祈使句、不加句号、≤72 字符；body 写动机与取舍；破坏性变更加 `!` 或写 `BREAKING CHANGE:` footer。commit 信息用英文，一个逻辑改动一个 commit
+- 提交规范**只约束新提交**：已推送的存量散文式提交保留原样，不回改、不 rebase。CI 的 Commit Check 工作流只校验每次 push / PR 新增的提交（push 用 `before..after` 区间，新分支 / force push 走兜底逻辑），历史提交永远不会因此挂掉；本地可用 `npx -y @commitlint/cli --config commitlint.config.js` 自检
 - 不在仓库里放任何真实凭据、隐私信息（见 [SECURITY.md](SECURITY.md)）
 - 文档写中文（仓库面向当前维护者），代码注释跟原作者保持英文风格
 - 改代码必须等 CI / APK 工作流绿了再合并；代码审核工作流不拦截，但报告需人工过一遍
