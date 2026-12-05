@@ -119,7 +119,7 @@ GitCollaboratorList *GetCollaboratorsOn(const GitUserAuth UserAuth, const char *
     const json_object *JsonResponse = json_tokener_parse(Response);
     const size_t Length = json_object_array_length(JsonResponse);
 
-    for (int i = 0; i < Length; i++)
+    for (size_t i = 0; i < Length; i++)
     {
         const json_object *CurrentItem = json_object_array_get_idx(JsonResponse, i);
         const json_object *Permission  = json_object_object_get(CurrentItem, "permissions");

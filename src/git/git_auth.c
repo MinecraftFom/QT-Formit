@@ -18,7 +18,8 @@ GitUser CreateGitUser(const char *UserDisplayName, const char *UserMail, const c
 
 GitUserAuth CreateGitUserAuth(const GitUser User, const char *PwdToken)
 {
-    const GitUserAuth UserAuth = {.User = User, .UserToken = PwdToken};
+    // The token stays owned by the caller; the struct only aliases it
+    const GitUserAuth UserAuth = {.User = User, .UserToken = (char *) PwdToken};
     return UserAuth;
 }
 

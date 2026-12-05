@@ -10,10 +10,6 @@
 #define FORMIT_CLIENT_SECRET_OFFSET_0 12
 #define FORMIT_CLIENT_SECRET_OFFSET_1 25
 
-static const char *UserMailId = "UserMail";
-static const char *UserNameId = "UserName";
-static const char *PwdTokenId = "PwdToken";
-
 #ifdef __cplusplus
 extern "C" GitUser       CreateGitUser    (const char *UserDisplayName, const char *UserMail, const char *UserName);
 extern "C" GitUserAuth   CreateGitUserAuth(GitUser User, const char *PwdToken);

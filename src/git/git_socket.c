@@ -254,7 +254,7 @@ char *StartLoopback(const int Port, const char *ClientID) // Starts a server of 
     Code += 5;
     char AuthCode[128] = {0};
     int  I = 0;
-    while (Code[I] /*Code[I] is a valid byte*/ && Code[I] != ' ' && Code[I] != '&' && Code[I] != '\0' && I < sizeof(AuthCode) - 1)
+    while (Code[I] /*Code[I] is a valid byte*/ && Code[I] != ' ' && Code[I] != '&' && Code[I] != '\0' && I < (int)(sizeof(AuthCode) - 1))
     {
         AuthCode[I] = Code[I];
         I++;

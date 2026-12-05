@@ -1,0 +1,35 @@
+[1/10] Automatic MOC and UIC for target FOrMit
+[2/10] Building C object CMakeFiles/FOrMit.dir/src/serialize/git.c.o
+[3/10] Building C object CMakeFiles/FOrMit.dir/src/api/appdata.c.o
+[4/10] Building C object CMakeFiles/FOrMit.dir/src/api/storage.c.o
+[5/10] Building C object CMakeFiles/FOrMit.dir/src/git/git_socket.c.o
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/src/git/git_socket.c: In function ‘StartLoopback’:
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/src/git/git_socket.c:257:108: warning: comparison of integer expressions of different signedness: ‘int’ and ‘long unsigned int’ [-Wsign-compare]
+  257 |     while (Code[I] /*Code[I] is a valid byte*/ && Code[I] != ' ' && Code[I] != '&' && Code[I] != '\0' && I < sizeof(AuthCode) - 1)
+      |                                                                                                            ^
+In file included from /root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/src/git/git_socket.c:17:
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/includes/git/auth.h: At top level:
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/includes/git/auth.h:15:20: warning: ‘PwdTokenId’ defined but not used [-Wunused-variable]
+   15 | static const char *PwdTokenId = "PwdToken";
+      |                    ^~~~~~~~~~
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/includes/git/auth.h:14:20: warning: ‘UserNameId’ defined but not used [-Wunused-variable]
+   14 | static const char *UserNameId = "UserName";
+      |                    ^~~~~~~~~~
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/includes/git/auth.h:13:20: warning: ‘UserMailId’ defined but not used [-Wunused-variable]
+   13 | static const char *UserMailId = "UserMail";
+      |                    ^~~~~~~~~~
+[6/10] Building CXX object CMakeFiles/FOrMit.dir/src/gui/main_window.cpp.o
+[7/10] Building CXX object CMakeFiles/FOrMit.dir/src/main.cpp.o
+[8/10] Building CXX object CMakeFiles/FOrMit.dir/src/gui/login_window.cpp.o
+In file included from /root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/src/gui/login_window.cpp:16:
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/includes/git/auth.h:15:20: warning: ‘PwdTokenId’ defined but not used [-Wunused-variable]
+   15 | static const char *PwdTokenId = "PwdToken";
+      |                    ^~~~~~~~~~
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/includes/git/auth.h:14:20: warning: ‘UserNameId’ defined but not used [-Wunused-variable]
+   14 | static const char *UserNameId = "UserName";
+      |                    ^~~~~~~~~~
+/root/workspace/QT-Formit/.agents/worktrees/dsh-ab5f5f71-f488/includes/git/auth.h:13:20: warning: ‘UserMailId’ defined but not used [-Wunused-variable]
+   13 | static const char *UserMailId = "UserMail";
+      |                    ^~~~~~~~~~
+[9/10] Building CXX object CMakeFiles/FOrMit.dir/FOrMit_autogen/mocs_compilation.cpp.o
+[10/10] Linking CXX executable FOrMit
