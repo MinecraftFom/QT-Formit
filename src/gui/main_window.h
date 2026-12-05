@@ -45,6 +45,7 @@ namespace Formit::QtUi
         QComboBox      *PermissionCombo;
         QPlainTextEdit *OutputBox;
         QPushButton    *ReloadButton;
+        QPushButton    *LogoutButton;
         QPushButton    *InviteButton;
         QPushButton    *ListButton;
     };

@@ -30,6 +30,7 @@ namespace Formit::QtUi
         void LoginWithToken();
         void LoginWithBrowser();
         void FinishLogin(const GitUserAuth &Result, bool Failed, const QString &Error);
+        void RestoreStoredSession(); // Auto-login when a stored session exists
 
         GitUserAuth  UserAuth;
         QLineEdit   *TokenEdit;

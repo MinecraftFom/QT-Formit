@@ -3,6 +3,7 @@
 
 #include "main_window.h"
 
+#include <QApplication>
 #include <QComboBox>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -14,6 +15,7 @@
 #include <QVBoxLayout>
 #include <thread>
 
+#include <api/appdata.h>
 #include <git/co.h>
 
 namespace Formit::QtUi
@@ -34,10 +36,12 @@ namespace Formit::QtUi
         UserLabel = new QLabel(this);
         RepoList  = new QListWidget(this);
         ReloadButton = new QPushButton("Reload repositories", this);
+        LogoutButton = new QPushButton("Logout (clears the stored session)", this);
 
         Left->addWidget(UserLabel);
         Left->addWidget(RepoList, 1);
         Left->addWidget(ReloadButton);
+        Left->addWidget(LogoutButton);
 
         Root->addLayout(Left, 1);
 
@@ -74,6 +78,12 @@ namespace Formit::QtUi
         connect(ReloadButton, &QPushButton::clicked, this, &MainWindow::LoadRepos);
         connect(InviteButton, &QPushButton::clicked, this, &MainWindow::InviteCollaborator);
         connect(ListButton,   &QPushButton::clicked, this, &MainWindow::ListCollaborators);
+        connect(LogoutButton, &QPushButton::clicked, this, []() {
+            // Clear the stored session, then leave. In-flight network threads
+            // may still post back - exiting via quit() keeps it simple.
+            RemoveStoredAuth();
+            qApp->quit();
+        });
 
         UserLabel->setText(QString("Logged in as @%1").arg(UserAuth.User.UserName? UserAuth.User.UserName: "?"));
         LoadRepos();

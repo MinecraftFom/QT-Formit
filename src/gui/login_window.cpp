@@ -12,7 +12,9 @@
 #include <QVBoxLayout>
 #include <thread>
 
+#include <api/appdata.h>
 #include <git/auth.h>
+#include <storage/git.h>
 
 namespace Formit::QtUi
 {
@@ -44,6 +46,35 @@ namespace Formit::QtUi
 
         connect(TokenButton,   &QPushButton::clicked, this, &LoginWindow::LoginWithToken);
         connect(BrowserButton, &QPushButton::clicked, this, &LoginWindow::LoginWithBrowser);
+
+        RestoreStoredSession();
+    }
+
+    void LoginWindow::RestoreStoredSession()
+    {
+        const int AppDataFD = OpenAppDataDir();
+        if (AppDataFD == -1)
+            return;
+
+        GitUserAuth *Stored = DeserializeGitUserAuth(AppDataFD);
+        CloseAppDataDir(AppDataFD);
+
+        if (!Stored)
+            return;
+
+        const bool HasToken = Stored->UserToken && *Stored->UserToken;
+        if (HasToken)
+        {
+            TokenEdit->setText(QString::fromUtf8(Stored->UserToken));
+            StatusLabel->setText("Restored the previous session, verifying token...");
+            LoginWithToken(); // Reuses the normal verification path
+        }
+
+        free(Stored->UserToken);
+        free((void *) Stored->User.UserDisplayName);
+        free((void *) Stored->User.UserMail);
+        free((void *) Stored->User.UserName);
+        free(Stored);
     }
 
     void LoginWindow::FinishLogin(const GitUserAuth &Result, const bool Failed, const QString &Error)
@@ -58,6 +89,14 @@ namespace Formit::QtUi
         }
 
         UserAuth = Result;
+
+        // Persist the session locally (best effort - never blocks the login)
+        const int AppDataFD = OpenAppDataDir();
+        if (AppDataFD != -1)
+        {
+            SerializeGitUserAuth(AppDataFD, UserAuth);
+            CloseAppDataDir(AppDataFD);
+        }
 
         const QString Name  = QString::fromUtf8(UserAuth.User.UserDisplayName? UserAuth.User.UserDisplayName: "");
         const QString Login = QString::fromUtf8(UserAuth.User.UserName? UserAuth.User.UserName: "");

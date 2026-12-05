@@ -80,7 +80,7 @@ GitUserAuth *ExchangeToken(const int Port, char *AuthCode, const char *ClientID,
         goto OnError;
     }
 
-    printf("Successfully got response: %s\n", Mem.Memory);
+    printf("Token exchange response received (%zu bytes, content not logged)\n", Mem.Size);
     json_object *Response = json_tokener_parse(Mem.Memory);
     free(Mem.Memory); // Memory leak is annoying
 
@@ -104,7 +104,7 @@ GitUserAuth *ExchangeToken(const int Port, char *AuthCode, const char *ClientID,
     }
 
     const GitUser *UserInfo = GetUserProperty(AccessTokenResponse);
-    printf("Got access token: %s\n", AccessTokenResponse);
+    printf("Got access token (content not logged)\n");
 
     if (!UserInfo)
     {
