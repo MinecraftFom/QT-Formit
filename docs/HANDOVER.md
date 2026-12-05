@@ -60,7 +60,7 @@
 4. Qt 界面：`LoginWindow`（token / 浏览器 OAuth）→ `MainWindow`（仓库列表 + 邀请 / 列出协作者）
 5. 登录态持久化：`$HOME/.formit` 落盘 + 启动自动恢复 + Logout 清除；顺带修复存储层读路径的 double-free / 悬空返回（`GetDataString` 现在返回调用方持有的堆拷贝）
 6. `--smoke` 无头自检参数（配合 CI 的 `QT_QPA_PLATFORM=offscreen`）
-6. 四条新工作流：APK 构建、代码审核、文档审核、发行版发布
+7. 四条新工作流：APK 构建、代码审核、文档审核、发行版发布
 
 ### 云端工作流
 
