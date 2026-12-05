@@ -1,0 +1,61 @@
+name: CI
+
+# Cloud build for FOrMit (C23 + C++20 + Qt6 + libcurl + json-c).
+# Mirrors the locally-verified build: Ubuntu 24.04 / CMake 3.28 / Qt 6.4.
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    name: Build Linux (${{ matrix.compiler }}, ${{ matrix.build_type }})
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [ gcc, clang ]
+        build_type: [ Release ]
+
+    env:
+      CC:  ${{ matrix.compiler == 'gcc'   && 'gcc'   || 'clang' }}
+      CXX: ${{ matrix.compiler == 'gcc'   && 'g++'   || 'clang++' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build \
+            libcurl4-openssl-dev \
+            libjson-c-dev \
+            qt6-base-dev \
+            clang
+          cmake --version
+          ${CC} --version | head -n1
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Smoke test (binary runs)
+        run: |
+          ./build/FOrMit
+          echo "Binary exited with code $?"
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: FOrMit-linux-${{ matrix.compiler }}-${{ matrix.build_type }}
+          path: build/FOrMit
+          if-no-files-found: error
