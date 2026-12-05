@@ -51,19 +51,17 @@ jobs:
 
       - name: Set up Android SDK (preinstalled on runner)
         run: |
-          if [ ! -d "$ANDROID_HOME" ]; then
-            echo "::error::Android SDK not found at $ANDROID_HOME"
+          # The 24.04 image ships the SDK but does not put sdkmanager on PATH
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            echo "::error::sdkmanager not found at $ANDROID_HOME/cmdline-tools/latest/bin"
             exit 1
           fi
-          if ! command -v sdkmanager > /dev/null; then
-            echo "::error::sdkmanager not found on PATH"
-            exit 1
-          fi
-          echo "sdkmanager $(sdkmanager --version) at $(command -v sdkmanager)"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "sdkmanager $($ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --version)"
           # Pre-accept all SDK licenses so component installs (and any NDK /
           # build-tools auto-install done by the Android Gradle Plugin during
           # the Gradle step) never block on an interactive prompt.
-          yes | sdkmanager --licenses > /dev/null
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
 
       - name: Install NDK and SDK components
         run: |
