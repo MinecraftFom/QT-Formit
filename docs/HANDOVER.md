@@ -79,10 +79,11 @@
 8. 无单元测试
 9. Android 端 HTTPS 缺 CA 证书：交叉编译的 curl 在 Android 上没有系统 CA 可用，应用侧需设 `CURLOPT_CAINFO`（随包分发证书），否则登录请求 TLS 会失败
 10. APK 是 debug 签名（Qt 模板默认），正式签名待做
+11. APK 多架构流水线当前阻塞在 curl 8.16 的 Libpsl 硬依赖（OpenSSL 交叉检测已通过），修复项与明日计划见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)
 
 ## 6. 建议的下一步
 
-1. 合并 `app-core-flow` → `master`（需用户发话），打 `v0.0.1-beta` 标签走 Release 链路（预发行版，含 Linux 包 + 通用/分架构 APK）
+1. **明日第一件事**：按 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1) 的清单修复 APK 流水线（加 `-DCURL_USE_LIBPSL=OFF`），全绿后打 `v0.0.1-beta` 标签发预发行版（Linux 包 + 通用/分架构 APK）
 2. 处理 OAuth 凭据（找原作者或自建 App），把浏览器登录打通
 3. Android TLS：随包分发 CA 证书并设 `CURLOPT_CAINFO`
 4. 仓库列表分页 + 仓库操作扩展（改描述、可见性、删除，scope 已含 `delete_repo`）

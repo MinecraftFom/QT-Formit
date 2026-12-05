@@ -19,6 +19,10 @@
 - 警告分诊报告 [analysis/warnings-triage.md](../analysis/warnings-triage.md)
 - 文档：README、交接文档、更新日志、安全说明
 
+### 发行版状态
+
+- `v0.0.1-beta` **未发布**：多架构 APK 流水线已推进到 curl 依赖配置（OpenSSL 交叉检测通过），被 curl 8.16 的 Libpsl 硬依赖挡住；修复项 `-DCURL_USE_LIBPSL=OFF` 已列入 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)，明日执行
+
 ### Changed
 
 - `CMakeLists.txt` 在 Android 平台改用 `qt_add_executable`（APK 打包前提）；多 ABI 构建经 `FORMIT_DEPS` / `FORMIT_QT_ABIS` 环境变量驱动

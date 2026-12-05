@@ -44,6 +44,8 @@ cmake --build build
 
 改动涉及代码（`src/`、`includes/`、`cmake/`、`CMakeLists.txt`）后，GitHub Actions 的 **APK Build** 工作流会产出 5 个安装包：1 个**全架构通用版**（arm64-v8a / armeabi-v7a / x86_64 / x86 全打包）+ 4 个**按架构拆分版**，在 Actions 运行页面的 Artifacts 里下载 `FOrMit-android-apks`，传到手机上直接安装（需允许安装未知来源应用）。打包链路：Qt 6.4.2（四架构）+ NDK r25 + 现场交叉编译的 json-c / OpenSSL / curl 静态库 + Gradle。
 
+> 注：多架构 APK 流水线正在打通中（当前 CI 的 APK Build 可能是红的），进度与明日计划见 [issue #1](https://github.com/MinecraftFom/QT-Formit/issues/1)。
+
 ### 已知限制
 
 - Android 端 HTTPS：交叉编译的 curl 在 Android 上没有系统 CA 证书可用，若登录请求报 TLS 错误，需要在应用侧为 curl 设置 `CURLOPT_CAINFO` 指向随包分发的证书文件（规划中的修复项）
