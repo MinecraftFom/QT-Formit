@@ -1,0 +1,78 @@
+name: Release
+
+# Release build: push a tag like v0.1.0 and this workflow builds the desktop
+# binary and the Android APK, then attaches both to a GitHub Release.
+# Manual dispatch builds the artifacts without creating a release.
+
+on:
+  push:
+    tags: [ "v*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-desktop:
+    name: Release build (Linux x64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build \
+            libcurl4-openssl-dev libjson-c-dev qt6-base-dev
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Package
+        run: |
+          tar czf FOrMit-linux-x64.tar.gz -C build FOrMit -C .. avatars templates
+          ls -la FOrMit-linux-x64.tar.gz
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: FOrMit-linux-x64
+          path: FOrMit-linux-x64.tar.gz
+          if-no-files-found: error
+
+  build-android:
+    name: Release build (Android APK)
+    uses: ./.github/workflows/apk.yml
+
+  publish:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [ build-desktop, build-android ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Download desktop package
+        uses: actions/download-artifact@v4
+        with:
+          name: FOrMit-linux-x64
+          path: dist
+
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: FOrMit-android-apk
+          path: dist
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

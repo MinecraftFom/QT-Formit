@@ -1,0 +1,68 @@
+name: Code Review
+
+# Static analysis on every code change:
+#  - cppcheck over src/ and includes/
+#  - a full build with -Wall -Wextra, warnings collected into a report
+# Reports are uploaded as artifacts. Warnings do not fail the build.
+
+on:
+  push:
+    branches: [ "**" ]
+    paths:
+      - "src/**"
+      - "includes/**"
+      - "cmake/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/code-review.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "includes/**"
+      - "cmake/**"
+      - "CMakeLists.txt"
+  workflow_dispatch:
+
+jobs:
+  review:
+    name: Static analysis + warning report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build \
+            libcurl4-openssl-dev libjson-c-dev qt6-base-dev \
+            cppcheck
+
+      - name: cppcheck
+        run: |
+          cppcheck --enable=warning,portability,performance \
+            --std=c17 --std=c++20 \
+            --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction \
+            --check-level=exhaustive \
+            -I includes src includes 2>&1 | tee cppcheck-report.txt
+          echo "cppcheck done (non-blocking)"
+
+      - name: Build with -Wall -Wextra
+        run: |
+          cmake -S . -B build-review -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="-Wall -Wextra" \
+            -DCMAKE_CXX_FLAGS="-Wall -Wextra" \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          cmake --build build-review --parallel 2>&1 | tee build-warnings.txt
+          echo "Compiler warnings found: $(grep -c 'warning:' build-warnings.txt || true)"
+
+      - name: Upload review report
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-review-report
+          path: |
+            cppcheck-report.txt
+            build-warnings.txt
+          if-no-files-found: error
