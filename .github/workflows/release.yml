@@ -66,10 +66,10 @@ jobs:
           name: FOrMit-linux-x64
           path: dist
 
-      - name: Download APK
+      - name: Download Android APKs
         uses: actions/download-artifact@v4
         with:
-          name: FOrMit-android-apk
+          name: FOrMit-android-apks
           path: dist
 
       - name: Create release
