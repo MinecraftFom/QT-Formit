@@ -1,0 +1,94 @@
+# 交接文档（Handover）
+
+面向接手维护 FOrMit 的开发者。读完这份文档，你应该能在不联系原作者的情况下继续开发。
+
+## 1. 项目背景
+
+- 仓库：`MinecraftFom/QT-Formit`，CMake 工程名 `FOrMit`
+- 原作者：MinecraftFom（自称 Fom477），仓库创建于 2026-11-21
+- 仓库描述：*Don't sway alone in your notebook to figure out your plans*
+- 定位：C 后端 + Qt6 界面的 GitHub 项目管理助手（登录、建仓库、协作者管理）
+- 原始仓库只有一个 commit（`fb20a91`），之后由接手者以 `app-core-flow` 分支继续开发
+
+## 2. 当前状态（截至 2026-12-05）
+
+- `master`：只有云端编译（GitHub Actions CI），无 README
+- `app-core-flow`（活跃分支）：修完已知 bug，新增 PAT 登录、仓库列表 API、Qt 登录窗口与主窗口、APK / 代码审核 / 文档审核 / Release 四条工作流
+- 分支尚未合并回 `master`，合并前先在 GitHub 上过一遍 CI 结果
+
+## 3. 架构说明
+
+### 模块划分
+
+| 模块 | 位置 | 说明 |
+| --- | --- | --- |
+| 登录 | `src/git/git_auth.c`、`src/git/git_socket.c` | 浏览器 OAuth（loopback 8080）+ PAT 登录（`AuthWithToken`） |
+| 仓库 | `src/git/git_repo.c` | 建仓库（POST `/user/repos`）、列出可访问仓库（`GET /user/repos`） |
+| 协作者 | `src/git/git_collaborator.c` | 邀请 / 列出协作者，owner 感知（`*On` 系列函数） |
+| 网络 | `src/api/socket.c` | `PerformHttp` / `PerformCurl` / `StartBrowser`（fork + xdg-open） |
+| 存储 | `src/api/storage.c`、`src/serialize/git.c`、`src/api/appdata.c` | 基于 fd 的 JSON 键值存储；登录态读写已接线（`$HOME/.formit`，目录 fd 由 `OpenAppDataDir` 提供） |
+| 日志 | `src/logging/logging.c` | ANSI 彩色 Logger（未广泛使用） |
+| 舞台 | `src/boot/stager.c` | 分阶段启动向导框架，`StageWork` / `StepWork` 是 TODO 空壳 |
+| 界面 | `src/gui/` | 接手者新增的 Qt Widgets 界面（`Formit::QtUi` 命名空间） |
+
+### 关键类型
+
+- `GitUserAuth`（`includes/git.h`）：用户名 / 邮箱 / 显示名 / token，贯穿所有 API
+- `GitRepoProperty`（`includes/git/repo.h`）：仓库名 / 描述 / 公开私有 / `OwnerName`（列表 API 填充）
+- `GitCollaboratorList`（`includes/git/co.h`）：协作者数组 + 五个权限位
+- `FormitData`（`includes/data.h`）：五个 fd（头像 / 配置 / 项目 / 存储 / 模板），设计意图尚未实现
+
+### 界面层约定
+
+- `src/gui/` 下的界面走标准 Qt Widgets，命名空间 `Formit::QtUi`，网络操作用 `std::thread` + `QMetaObject::invokeMethod` 回主线程
+- 原作者的自绘界面方案（`includes/gui.h`，`Formit::Gui::GuiComponent`，onClick/OnDrag/OnDraw）**保留未动**，未来若采用自绘路线再迁移
+
+## 4. 接手以来做的改动
+
+### 修复的 bug
+
+1. `CreateGitRepo` 用 GET 建仓库 → 改为 POST，`private` 从字符串改为真 JSON 布尔
+2. `SerializeGitUserAuth` 的 mail / name 字段误存 display_name → 修正
+3. `ExchangeToken` 在 `GetUserProperty` 返回 NULL 时直接解引用 → 加空指针检查；access_token 缺失也会显式报错
+4. `ExtendCollaborator` realloc 丢失列表头导致内存损坏、首元素用未初始化 Size 索引 → 修正
+
+### 新增功能
+
+1. `AuthWithToken()`：PAT 登录入口
+2. `GetAccessibleRepos()`：列出拥有 + 有权限访问的仓库（前 100 个，未做分页）
+3. `AddCollaboratorOn()` / `GetCollaboratorsOn()`：owner 感知的协作者 API
+4. Qt 界面：`LoginWindow`（token / 浏览器 OAuth）→ `MainWindow`（仓库列表 + 邀请 / 列出协作者）
+5. 登录态持久化：`$HOME/.formit` 落盘 + 启动自动恢复 + Logout 清除；顺带修复存储层读路径的 double-free / 悬空返回（`GetDataString` 现在返回调用方持有的堆拷贝）
+6. `--smoke` 无头自检参数（配合 CI 的 `QT_QPA_PLATFORM=offscreen`）
+6. 四条新工作流：APK 构建、代码审核、文档审核、发行版发布
+
+### 云端工作流
+
+见 README 的「云端工作流」表格。APK 链路：`qt_add_executable`（`CMakeLists.txt` 在 `ANDROID` 分支切换）+ Qt 6.4.2 android_arm64_v8a + NDK r25 + Gradle。
+
+## 5. 已知问题与技术债
+
+1. **OAuth App 凭据是占位符**：`includes/git/secret.h` 只有 `PLACEHOLDER_...`，浏览器登录按钮会失败。需要原作者提供真实凭据，或自己注册一个 GitHub OAuth App（回调地址 `http://127.0.0.1:8080`，scope 至少 `repo`），再替换本地文件（不要提交）
+2. `GetAccessibleRepos` 只取前 100 个仓库，未做分页
+3. `FormitData` 的五个 fd 仍未使用；登录态持久化走的是新增的 `$HOME/.formit` 目录（`OpenAppDataDir`），两者尚未统一
+4. `StartBrowser` 在 Windows / macOS 分支是 TODO，Android 上无 `xdg-open`（浏览器登录在 APK 里不可用，token 登录可用）
+5. 错误处理粗糙：大量 `printf` 调试输出、返回值语义不统一（有的返回 JSON 原文，有的返回结构体）
+6. `Stager` 框架的 `StageWork` / `StepWork` 是空壳，`main` 未使用
+7. 代码审核工作流只收集警告不拦截，警告数量还不少（历史遗留的 const 丢失、trigraph 等）
+8. 无单元测试
+
+## 6. 建议的下一步
+
+1. 合并 `app-core-flow` → `master`，打一个 `v0.1.0` 标签试试 Release 链路
+2. 处理 OAuth 凭据（找原作者或自建 App），把浏览器登录打通
+3. 给登录态接上存储层（打开 fd、`SerializeGitUserAuth` 落盘、启动时自动恢复）
+4. 仓库列表分页 + 仓库操作扩展（改描述、可见性、删除，scope 已含 `delete_repo`）
+5. 把 `printf` 调试输出收敛到 logging 模块
+6. 首批单元测试建议从纯函数下手：`Decode`、`JsonStringDup`、serialize 往返
+
+## 7. 协作约定
+
+- 提交信息用英文，一个逻辑改动一个 commit
+- 不在仓库里放任何真实凭据、隐私信息（见 [SECURITY.md](SECURITY.md)）
+- 文档写中文（仓库面向当前维护者），代码注释跟原作者保持英文风格
+- 改代码必须等 CI / APK 工作流绿了再合并；代码审核工作流不拦截，但报告需人工过一遍
