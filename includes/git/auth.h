@@ -18,9 +18,11 @@ static const char *PwdTokenId = "PwdToken";
 extern "C" GitUser       CreateGitUser    (const char *UserDisplayName, const char *UserMail, const char *UserName);
 extern "C" GitUserAuth   CreateGitUserAuth(GitUser User, const char *PwdToken);
 extern "C" GitClientInfo GetGitClientInfo ();
+extern "C" GitUserAuth   AuthWithToken    (const char *UserToken); // Login by an existing PAT (Personal Access Token)
 #else
 GitUser       CreateGitUser    (const char *UserDisplayName, const char *UserMail, const char *UserName);
 GitUserAuth   CreateGitUserAuth(GitUser User, const char *PwdToken);
 GitClientInfo GetGitClientInfo ();
+GitUserAuth   AuthWithToken    (const char *UserToken);
 #endif
 #endif

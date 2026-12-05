@@ -97,8 +97,21 @@ GitUserAuth *ExchangeToken(const int Port, char *AuthCode, const char *ClientID,
 
     json_object_put(Response);
 
+    if (!AccessTokenResponse)
+    {
+        Error = "GithubError: Response does not contain an access token (wrong client credentials or expired code?)";
+        goto OnError;
+    }
+
     const GitUser *UserInfo = GetUserProperty(AccessTokenResponse);
     printf("Got access token: %s\n", AccessTokenResponse);
+
+    if (!UserInfo)
+    {
+        free(AccessTokenResponse);
+        Error = "GithubError: Failed to fetch user info with the access token";
+        goto OnError;
+    }
 
     const GitUser UserInfoCopied = {.UserDisplayName = UserInfo->UserDisplayName, .UserMail = UserInfo->UserMail, .UserName = UserInfo->UserName};
 
