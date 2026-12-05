@@ -10,11 +10,11 @@
 - 定位：C 后端 + Qt6 界面的 GitHub 项目管理助手（登录、建仓库、协作者管理）
 - 原始仓库只有一个 commit（`fb20a91`），之后由接手者以 `app-core-flow` 分支继续开发
 
-## 2. 当前状态（截至 2026-12-05）
+## 2. 当前状态（截至 2026-12-05 收工）
 
-- `master`：只有云端编译（GitHub Actions CI），无 README
-- `app-core-flow`（活跃分支）：修完已知 bug，新增 PAT 登录、仓库列表 API、Qt 登录窗口与主窗口、APK / 代码审核 / 文档审核 / Release 四条工作流
-- 分支尚未合并回 `master`，合并前先在 GitHub 上过一遍 CI 结果
+- `master`：只有云端编译（GitHub Actions CI），无 README，保持冻结（合并需仓库所有者发话）
+- `app-core-flow`（活跃分支，14 个提交）：修完已知 bug，新增 PAT 登录、仓库列表 API、Qt 登录窗口与主窗口、登录态持久化、提交规范工具链，以及 APK / 代码审核 / 文档审核 / 提交校验 / Release 五条新工作流；中文文档四件套齐备
+- 云端：CI / Code Review / Docs Review / Commit Check 全绿；**APK Build 红**（阻塞在 curl 8.16 的 Libpsl 硬依赖，修复项见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)），`v0.0.1-beta` 未发布
 
 ## 3. 架构说明
 

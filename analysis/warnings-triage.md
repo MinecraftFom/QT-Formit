@@ -69,3 +69,5 @@ cppcheck 在 `char *Args[] = {WEBLINK_APPLICATION, (char *) Url, NULL};` 处解�
 3. （可选，非本轮警告）git_socket.c:246 检查 `read()` 返回值 —— 网络输入入口的防御性一行，不改也无害。
 
 修完 1+2 后，`-Wall -Wextra` 下警告归零，CI 的 cppcheck 侧仅剩 1 条已知误报（socket.c:161），可按 error 类过滤。
+
+> **后续（同日）**：报告中的两个「要修」项（死常量删除、sign-compare cast）与 git_auth.c 的 const 丢弃已由 Lead 在提交 `4fd1392` 中落地；当前 `-Wall -Wextra` 剩余 4 条均为本文标记「放过」的项。

@@ -63,7 +63,7 @@ QT_QPA_PLATFORM=offscreen ./build/FOrMit --smoke
 | 工作流 | 触发 | 作用 |
 | --- | --- | --- |
 | CI | push / PR | Ubuntu 24.04 上 GCC + Clang Release 编译、冒烟测试、上传二进制 |
-| APK Build | 代码 push / 手动 | 构建 arm64 安卓安装包 |
+| APK Build | 代码 push / 手动 | 交叉编译依赖后产出 1 个通用 + 4 个分架构安卓安装包 |
 | Code Review | 代码 push / PR | cppcheck 静态检查 + `-Wall -Wextra` 警告报告（不拦截） |
 | Docs Review | markdown 变更 | markdownlint 检查文档规范 |
 | Commit Check | push / PR | commitlint 校验本次新增的提交信息是否符合 Conventional Commits（不追历史） |

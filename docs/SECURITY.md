@@ -10,7 +10,7 @@
 
 - `includes/git/secret.h` 是**占位文件**，只有 `PLACEHOLDER_...` 字符串。真实 OAuth App 凭据由开发者本地持有
 - 本地开发需要真实凭据时：把内容写进 `includes/git/secret.local.h` 并在本地 include，该文件已被 `.gitignore` 排除
-- 应用内的 token 登录只把凭据保存在**内存**中，当前版本不落盘；将来若做登录态持久化，落盘文件也属于用户本地数据，不入库
+- 应用内的登录态会持久化到**用户本地** `$HOME/.formit`（目录权限 0700），方便下次启动自动恢复；该文件属于用户本地数据，**不入库**。Logout 按钮可随时清除
 
 ## Token 权限建议
 
