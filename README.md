@@ -42,7 +42,13 @@ cmake --build build
 
 ### Android（APK）
 
-推送到任意分支且改动涉及代码（`src/`、`includes/`、`cmake/`、`CMakeLists.txt`）后，GitHub Actions 的 **APK Build** 工作流会自动产出 arm64 APK，在 Actions 运行页面的 Artifacts 里下载 `FOrMit-android-apk`，传到手机上直接安装（需允许安装未知来源应用）。打包链路：Qt 6.4.2 (android_arm64_v8a) + NDK r25 + Gradle。
+改动涉及代码（`src/`、`includes/`、`cmake/`、`CMakeLists.txt`）后，GitHub Actions 的 **APK Build** 工作流会产出 5 个安装包：1 个**全架构通用版**（arm64-v8a / armeabi-v7a / x86_64 / x86 全打包）+ 4 个**按架构拆分版**，在 Actions 运行页面的 Artifacts 里下载 `FOrMit-android-apks`，传到手机上直接安装（需允许安装未知来源应用）。打包链路：Qt 6.4.2（四架构）+ NDK r25 + 现场交叉编译的 json-c / OpenSSL / curl 静态库 + Gradle。
+
+### 已知限制
+
+- Android 端 HTTPS：交叉编译的 curl 在 Android 上没有系统 CA 证书可用，若登录请求报 TLS 错误，需要在应用侧为 curl 设置 `CURLOPT_CAINFO` 指向随包分发的证书文件（规划中的修复项）
+- APK 目前是 debug 签名（Qt 模板默认），正式签名在后续版本处理
+- 浏览器 OAuth 登录在 Android 上不可用（无 `xdg-open`），请用 token 登录
 
 ### 无头冒烟测试
 
@@ -59,7 +65,7 @@ QT_QPA_PLATFORM=offscreen ./build/FOrMit --smoke
 | Code Review | 代码 push / PR | cppcheck 静态检查 + `-Wall -Wextra` 警告报告（不拦截） |
 | Docs Review | markdown 变更 | markdownlint 检查文档规范 |
 | Commit Check | push / PR | commitlint 校验本次新增的提交信息是否符合 Conventional Commits（不追历史） |
-| Release | 推送 `v*` 标签 | 构建 Linux 压缩包 + APK，自动发布 GitHub Release |
+| Release | 推送 `v*` 标签 | 构建 Linux 压缩包 + 通用/分架构 APK，发布 GitHub 预发行版 |
 
 ## 隐私与安全
 

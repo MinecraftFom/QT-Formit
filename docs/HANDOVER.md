@@ -60,11 +60,12 @@
 4. Qt 界面：`LoginWindow`（token / 浏览器 OAuth）→ `MainWindow`（仓库列表 + 邀请 / 列出协作者）
 5. 登录态持久化：`$HOME/.formit` 落盘 + 启动自动恢复 + Logout 清除；顺带修复存储层读路径的 double-free / 悬空返回（`GetDataString` 现在返回调用方持有的堆拷贝）
 6. `--smoke` 无头自检参数（配合 CI 的 `QT_QPA_PLATFORM=offscreen`）
-7. 四条新工作流：APK 构建、代码审核、文档审核、发行版发布
+7. 五条新工作流：APK 构建、代码审核、文档审核、提交校验、发行版发布
+8. 提交规范工具链：commitlint + `commit-check` 工作流（只校验新增提交）、`.editorconfig`、`.gitattributes`、[COMMIT_CONVENTION.md](COMMIT_CONVENTION.md)
 
 ### 云端工作流
 
-见 README 的「云端工作流」表格。APK 链路：`qt_add_executable`（`CMakeLists.txt` 在 `ANDROID` 分支切换）+ Qt 6.4.2 android_arm64_v8a + NDK r25 + Gradle。
+见 README 的「云端工作流」表格。APK 链路：`qt_add_executable`（`CMakeLists.txt` 在 `ANDROID` 分支切换）+ Qt 6.4.2 四架构 + NDK r25 + 现场交叉编译的 json-c / OpenSSL / curl 静态库（`android-deps.sh`，按 ABI 隔离，经 `CMAKE_PROJECT_INCLUDE` hook 注入 `CMAKE_FIND_ROOT_PATH` 绕过 NDK 重根化）+ Gradle。多 ABI 机制：Qt 的子配置不继承自定义 `-D` 参数，per-ABI 依赖解析依赖 `FORMIT_DEPS` 环境变量（GITHUB_ENV 持久化），`QT_ANDROID_ABIS` 由 `FORMIT_QT_ABIS` 驱动。产物：1 个 universal + 4 个分架构 APK。
 
 ## 5. 已知问题与技术债
 
@@ -74,14 +75,16 @@
 4. `StartBrowser` 在 Windows / macOS 分支是 TODO，Android 上无 `xdg-open`（浏览器登录在 APK 里不可用，token 登录可用）
 5. 错误处理粗糙：大量 `printf` 调试输出、返回值语义不统一（有的返回 JSON 原文，有的返回结构体）
 6. `Stager` 框架的 `StageWork` / `StepWork` 是空壳，`main` 未使用
-7. 代码审核工作流只收集警告不拦截，警告数量还不少（历史遗留的 const 丢失、trigraph 等）
+7. 代码审核工作流只收集警告不拦截；`-Wall -Wextra` 下还剩 4 条警告，均为原作者刻意风格（trigraph 彩蛋、`volatile` 空声明、Stager TODO 空壳的未用参数），见 [analysis/warnings-triage.md](../analysis/warnings-triage.md)
 8. 无单元测试
+9. Android 端 HTTPS 缺 CA 证书：交叉编译的 curl 在 Android 上没有系统 CA 可用，应用侧需设 `CURLOPT_CAINFO`（随包分发证书），否则登录请求 TLS 会失败
+10. APK 是 debug 签名（Qt 模板默认），正式签名待做
 
 ## 6. 建议的下一步
 
-1. 合并 `app-core-flow` → `master`，打一个 `v0.1.0` 标签试试 Release 链路
+1. 合并 `app-core-flow` → `master`（需用户发话），打 `v0.0.1-beta` 标签走 Release 链路（预发行版，含 Linux 包 + 通用/分架构 APK）
 2. 处理 OAuth 凭据（找原作者或自建 App），把浏览器登录打通
-3. 给登录态接上存储层（打开 fd、`SerializeGitUserAuth` 落盘、启动时自动恢复）
+3. Android TLS：随包分发 CA 证书并设 `CURLOPT_CAINFO`
 4. 仓库列表分页 + 仓库操作扩展（改描述、可见性、删除，scope 已含 `delete_repo`）
 5. 把 `printf` 调试输出收敛到 logging 模块
 6. 首批单元测试建议从纯函数下手：`Decode`、`JsonStringDup`、serialize 往返

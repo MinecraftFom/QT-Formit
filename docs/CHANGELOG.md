@@ -14,12 +14,15 @@
 - Qt 界面：`LoginWindow`（token / 浏览器 OAuth）与 `MainWindow`（仓库列表、邀请协作者、列出协作者）
 - 登录态本地持久化：会话存于 `$HOME/.formit`（目录 0700），下次启动自动恢复并验证；主窗口新增 Logout 按钮清除本地会话
 - `--smoke` 无头自检参数，CI 用 `QT_QPA_PLATFORM=offscreen` 运行
-- 云端工作流：APK 构建（arm64）、代码审核（cppcheck + 编译警告报告）、文档审核（markdownlint）、发行版发布（`v*` 标签自动发 Release）
+- 云端工作流：APK 构建（全架构通用版 + 四个分架构版）、代码审核（cppcheck + 编译警告报告）、文档审核（markdownlint）、提交校验（commitlint）、发行版发布（`v*` 标签自动发预发行版）
+- 提交规范工具链：`commitlint.config.js`、`commit-check` 工作流（只校验新增提交，不追历史）、`.editorconfig`、`.gitattributes`、[docs/COMMIT_CONVENTION.md](COMMIT_CONVENTION.md)
+- 警告分诊报告 [analysis/warnings-triage.md](../analysis/warnings-triage.md)
 - 文档：README、交接文档、更新日志、安全说明
 
 ### Changed
 
-- `CMakeLists.txt` 在 Android 平台改用 `qt_add_executable`（APK 打包前提）
+- `CMakeLists.txt` 在 Android 平台改用 `qt_add_executable`（APK 打包前提）；多 ABI 构建经 `FORMIT_DEPS` / `FORMIT_QT_ABIS` 环境变量驱动
+- APK 交叉编译依赖（json-c 0.18 / OpenSSL 3.0.17 / curl 8.16.0）全部静态链接，按 ABI 隔离构建
 - `GitRepoProperty` 新增 `OwnerName` 字段（列表 API 填充，本地构造默认 NULL）
 
 ### Fixed
@@ -30,6 +33,7 @@
 - `ExtendCollaborator`：realloc 丢失列表头导致的内存损坏；首元素用未初始化 Size 索引的问题
 - 存储层读路径：`STOP_READING` 对借用的 JSON 子对象二次释放；`GetDataString` 返回悬空字符串。现在只释放根对象，字符串读返回调用方持有的堆拷贝（`DeserializeGitUserAuth` 相应适配）
 - `includes/storage/git.h`：声明补上 `extern "C"`，修复 C++ 侧链接失败
+- `-Wall -Wextra` 下可安全消除的警告全部清零（死常量、sign-compare、const 丢弃）；剩余 4 条为原作者刻意风格，见分诊报告
 
 ### Security
 
