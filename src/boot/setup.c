@@ -90,13 +90,6 @@ static int Configuration$ConfigAppearance(FormitInstance *Application, StagerIns
     return 0;
 }
 
-// Final cleanup
-// TODO: Debug function marked for removal
-static int FinalCleanup$MessUp(FormitInstance *, StagerInstance *, Stage *, Step *)
-{
-    sleep(2);
-}
-
 // Main
 StagerInstance *InitStages()
 {
@@ -105,24 +98,16 @@ StagerInstance *InitStages()
     // Stages
     Instance = RegisterStage(Instance, 0, "Preconfiguration");
     Instance = RegisterStage(Instance, 1, "Configuration");
-    Instance = RegisterStage(Instance, 2, "Final-Cleanup");
 
     // Steps
     {
         RegisterStep(Instance, 0, 0, "Setup-Configs", Preconfiguration$SetupConfigs);
         RegisterStep(Instance, 0, 1, "Setup-Create-Directories", Preconfiguration$CreateDirectories);
         RegisterStep(Instance, 0, 2, "Setup-Directories", Preconfiguration$SetupDirectories);
-        RegisterStep(Instance, 0, 3, "Setup-Mess-Up", FinalCleanup$MessUp);
     }
 
     {
         RegisterStep(Instance, 1, 0, "Config-Appearance", Configuration$ConfigAppearance);
-        RegisterStep(Instance, 1, 1, "Config-Mess-Up", FinalCleanup$MessUp);
-    }
-
-    {
-        // TODO: Debug code, remove
-        RegisterStep(Instance, 2, 0, "Mess-Up", FinalCleanup$MessUp);
     }
 
     return Instance;
