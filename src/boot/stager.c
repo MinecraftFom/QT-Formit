@@ -5,6 +5,16 @@
 
 #include <stage.h>
 
+StagerInstance *Init()
+{
+    StagerInstance *Instance = malloc(sizeof(StagerInstance));
+    Instance->StageCount = 0;
+
+    Instance->CurrentStageIndex = 0;
+    Instance->CurrentStepIndex  = 0;
+    return Instance;
+}
+
 StagerInstance *RegisterStage(StagerInstance *Instance, const int Index, const char *DisplayName)
 {
     const int Size = Instance->StageCount <= Index? Index + 1: Instance->StageCount;

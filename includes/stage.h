@@ -36,9 +36,11 @@ struct Step
 };
 
 #ifdef __cplusplus
+extern "C" StagerInstance *Init         ();
 extern "C" StagerInstance *RegisterStage(StagerInstance *Instance, int Index, const char *DisplayName);
 extern "C" void            RegisterStep (StagerInstance *Instance, int StageIndex, int Index, const char *DisplayName, int (*SteppingFunction)(StagerInstance *Instance, Stage *Stage, Step *Step));
 #else
+StagerInstance *Init         ();
 StagerInstance *RegisterStage(StagerInstance *Instance, int Index, const char *DisplayName);
 void            RegisterStep (StagerInstance *Instance, int StageIndex, int Index, const char *DisplayName, int (*SteppingFunction)(StagerInstance *Instance, Stage *Stage, Step *Step));
 #endif
