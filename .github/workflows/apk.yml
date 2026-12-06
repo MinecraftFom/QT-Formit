@@ -106,6 +106,9 @@ jobs:
           # Cross-compiled Qt demands a host Qt of the same version for its
           # build tools (moc/rcc): QT_HOST_PATH must point at it.
           aqt install-qt linux desktop 6.4.2 gcc_64 --outputdir "$RUNNER_TEMP/Qt"
+          # Some aqt-extracted android packages ship qt-cmake without the
+          # executable bit (observed on android_armv7)
+          chmod +x "$RUNNER_TEMP"/Qt/6.4.2/*/bin/qt-cmake
           ls "$RUNNER_TEMP/Qt/6.4.2/"
 
       - name: Build Android native dependencies (json-c, OpenSSL, curl, per ABI)
