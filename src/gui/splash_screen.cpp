@@ -1,7 +1,6 @@
 // Code written by Fom477
 // Copyright Fom477 2026
 
-#include <QFont>
 #include <QPainter>
 #include <QPaintEvent>
 #include <QThread>
@@ -60,7 +59,7 @@ void Formit::Gui::Load::FormitSplashScreen::Load()
 
         for (int StepIndex = 0; StepIndex < StepCount; StepIndex++)
         {
-            Stager->Stages[StageIndex]->Steps[StepIndex]->DoStep(Stager, Stager->Stages[StageIndex], Stager->Stages[StageIndex]->Steps[StepIndex]);
+            Stager->Stages[StageIndex]->Steps[StepIndex]->DoStep(this->ApplicationInstance, Stager, Stager->Stages[StageIndex], Stager->Stages[StageIndex]->Steps[StepIndex]);
             Stager->CurrentStepIndex = StepIndex;
 
             QMetaObject::invokeMethod(this, [this]() { this->update(); }, Qt::QueuedConnection);

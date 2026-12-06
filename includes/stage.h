@@ -4,6 +4,7 @@
 #ifndef FORMIT_STAGE
 #define FORMIT_STAGE 1
 
+typedef struct FormitInstance FormitInstance;
 typedef struct StagerInstance StagerInstance;
 
 typedef struct Stage          Stage;
@@ -32,7 +33,7 @@ struct Step
     int         StepSequence;
     const char *DisplayName;
 
-    int       (*DoStep)(StagerInstance *Instance, Stage *Stage, Step *Step);
+    int       (*DoStep)(FormitInstance *Application, StagerInstance *Instance, Stage *Stage, Step *Step);
 };
 
 #ifdef __cplusplus
