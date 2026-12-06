@@ -95,6 +95,9 @@ jobs:
           for arch in android_arm64_v8a android_armv7 android_x86_64 android_x86; do
             aqt install-qt linux android 6.4.2 "$arch" --outputdir "$RUNNER_TEMP/Qt"
           done
+          # Cross-compiled Qt demands a host Qt of the same version for its
+          # build tools (moc/rcc): QT_HOST_PATH must point at it.
+          aqt install-qt linux desktop 6.4.2 gcc_64 --outputdir "$RUNNER_TEMP/Qt"
           ls "$RUNNER_TEMP/Qt/6.4.2/"
 
       - name: Build Android native dependencies (json-c, OpenSSL, curl, per ABI)
@@ -118,6 +121,7 @@ jobs:
             echo "=== building $b (ABI $android_abi, abis '${abis:-<default>}') ==="
             "$qtcmake" -S . -B "$b" -G Ninja \
               -DCMAKE_BUILD_TYPE=Release \
+              -DQT_HOST_PATH="$QT/gcc_64" \
               -DANDROID_ABI="$android_abi" \
               -DANDROID_PLATFORM=android-23
             cmake --build "$b" --parallel
