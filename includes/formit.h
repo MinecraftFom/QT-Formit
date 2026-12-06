@@ -29,6 +29,7 @@ typedef struct FormitInstance FormitInstance;
 struct FormitInstance
 {
     const char     *InstanceName;
+    const char     *Version;
 
     GitClientInfo   ClientInfo;
     GitUserAuth    *GitUser;
