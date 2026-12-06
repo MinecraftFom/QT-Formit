@@ -40,7 +40,7 @@ volatile struct __RGB
     unsigned char ChannelA, ChannelR, ChannelG, ChannelB;
 };
 #else
-#error What in hell is going on??!!
+#error What in hell is going on
 #endif
 
 void Log         (const LoggerCollection *Loggers, int LoggerId, const char *Message);

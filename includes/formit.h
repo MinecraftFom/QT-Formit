@@ -32,7 +32,7 @@ struct FormitInstance
     const char     *InstanceName;
     const char     *Version;
 
-    Appearance     *Appearance;
+    Appearance     *AppearanceSettings;
     GitClientInfo   ClientInfo;
     GitUserAuth    *GitUser;
     StagerInstance *Stager;
