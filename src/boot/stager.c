@@ -39,17 +39,3 @@ void RegisterStep(StagerInstance *Instance, const int StageIndex, const int Inde
 
     Instance->Stages[StageIndex] = New;
 }
-
-int StageWork(StagerInstance *Instance)
-{
-    // TODO: Finish
-
-    return 0;
-}
-
-int StepWork(StagerInstance *Instance)
-{
-    // TODO: Finish
-
-    return 0;
-}
