@@ -70,6 +70,14 @@ jobs:
           # build-tools auto-install done by the Android Gradle Plugin during
           # the Gradle step) never block on an interactive prompt.
           yes | "$SDKMANAGER" --licenses > /dev/null
+          # The image ships preview "extension" platforms like android-36-ext19;
+          # androiddeployqt picks the highest platform and Qt 6.4's gradle
+          # template cannot parse the ext suffix ("For input string: ext19").
+          # Keep only android-33, which AGP 7.2 (Qt 6.4's template) targets.
+          for d in "$ANDROID_HOME"/platforms/android-*; do
+            [ "$(basename "$d")" = "android-33" ] || rm -rf "$d"
+          done
+          ls "$ANDROID_HOME/platforms/"
 
       - name: Install NDK and SDK components
         run: |
