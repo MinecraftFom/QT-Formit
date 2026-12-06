@@ -18,36 +18,41 @@ static int Preconfiguration$SetupConfigs(FormitInstance *, StagerInstance *, Sta
     return 0;
 }
 
-static int Preconfiguration$SetupDirectories(FormitInstance *Application, StagerInstance *, Stage *, Step *)
+static int Preconfiguration$CreateDirectories(FormitInstance *, StagerInstance *, Stage *, Step *)
 {
-    // Avatar
     if (mkdir("./avatars", 0755) == -1 && errno != EEXIST)
         return -1;
 
-    Application->Storage->AvatarFD = open("./avatars", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-
-    // Config
     if (mkdir("./config", 0755) == -1 && errno != EEXIST)
         return -1;
 
-    Application->Storage->ConfigFD = open("./config", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-
-    // Data
     if (mkdir("./data", 0755) == -1 && errno != EEXIST)
         return -1;
 
-    Application->Storage->StorageFD = open("./data", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-
-    // Project
     if (mkdir("./projects", 0755) == -1 && errno != EEXIST)
         return -1;
 
-    Application->Storage->ProjectFD = open("./projects", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-
-    // Templates
     if (mkdir("./templates", 0755) == -1 && errno != EEXIST)
         return -1;
 
+    return 0;
+}
+
+static int Preconfiguration$SetupDirectories(FormitInstance *Application, StagerInstance *, Stage *, Step *)
+{
+    // Avatar
+    Application->Storage->AvatarFD = open("./avatars", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+
+    // Config
+    Application->Storage->ConfigFD = open("./config", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+
+    // Data
+    Application->Storage->StorageFD = open("./data", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+
+    // Project
+    Application->Storage->ProjectFD = open("./projects", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+
+    // Templates
     Application->Storage->TemplateFD = open("./templates", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 
     return 0;
@@ -105,8 +110,9 @@ StagerInstance *InitStages()
     // Steps
     {
         RegisterStep(Instance, 0, 0, "Setup-Configs", Preconfiguration$SetupConfigs);
-        RegisterStep(Instance, 0, 1, "Setup-Directories", Preconfiguration$SetupDirectories);
-        RegisterStep(Instance, 0, 2, "Setup-Mess-Up", FinalCleanup$MessUp);
+        RegisterStep(Instance, 0, 1, "Setup-Create-Directories", Preconfiguration$CreateDirectories);
+        RegisterStep(Instance, 0, 2, "Setup-Directories", Preconfiguration$SetupDirectories);
+        RegisterStep(Instance, 0, 3, "Setup-Mess-Up", FinalCleanup$MessUp);
     }
 
     {
