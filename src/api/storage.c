@@ -12,10 +12,9 @@
 
 #include <storage/storage.h>
 
-#ifdef NULL
-#undef NULL
-#endif
-#define NULL nullptr
+#include <stddef.h> // Standard NULL: the old "#define NULL nullptr" hack
+                    // breaks on the NDK's clang, where nullptr is not a
+                    // keyword in C mode
 
 #define START_READING(DEFAULT, TYPE) \
     TYPE Result = DEFAULT; \
