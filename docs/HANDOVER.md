@@ -8,13 +8,13 @@
 - 原作者：MinecraftFom（自称 Fom477），仓库创建于 2026-11-21
 - 仓库描述：*Don't sway alone in your notebook to figure out your plans*
 - 定位：C 后端 + Qt6 界面的 GitHub 项目管理助手（登录、建仓库、协作者管理）
-- 原始仓库只有一个 commit（`fb20a91`），之后由成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 以 `app-core-flow` 分支继续开发
+- 原始仓库只有一个 commit（`fb20a91`），共同维护阶段的改动经 `app-core-flow` 分支完成，2026-12-06 合并回 `master`（分支已删除，后续直接在 `master` 开发）
 
-## 2. 当前状态（截至 2026-12-05 收工）
+## 2. 当前状态（截至 2026-12-06）
 
-- `master`：只有云端编译（GitHub Actions CI），无 README，保持冻结（合并需仓库所有者发话）
-- `app-core-flow`（活跃分支，14 个提交）：修完已知 bug，新增 PAT 登录、仓库列表 API、Qt 登录窗口与主窗口、登录态持久化、提交规范工具链，以及 APK / 代码审核 / 文档审核 / 提交校验 / Release 五条新工作流；中文文档四件套齐备
-- 云端：CI / Code Review / Docs Review / Commit Check 全绿；**APK Build 红**（阻塞在 curl 8.16 的 Libpsl 硬依赖，修复项见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)），`v0.0.1-beta` 未发布
+- `master`：共同维护阶段的全部改动已合并（2026-12-06，CI / Code Review / Docs Review / Commit Check 全绿）；`app-core-flow` 分支已删除，后续直接在 `master` 开发
+- 已落地：6 个 bug 修复、token 登录、仓库列表、协作者管理（owner 感知）、Qt 登录/主窗口、登录态持久化、提交规范工具链、六条工作流、中文文档
+- 云端：CI / Code Review / Docs Review / Commit Check 全绿；**APK Build 仍在打通中**（已能实际产出 universal 与 arm64-v8a 两个 APK，残余问题与计划见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)）；`v0.0.1-beta` 待 APK 全绿后发布
 
 ## 3. 架构说明
 
@@ -83,7 +83,7 @@
 
 ## 6. 建议的下一步
 
-1. **明日第一件事**：按 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1) 的清单修复 APK 流水线（加 `-DCURL_USE_LIBPSL=OFF`），全绿后打 `v0.0.1-beta` 标签发预发行版（Linux 包 + 通用/分架构 APK）
+1. 按 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1) 收尾 APK 流水线（Libpsl / ext19 平台 / 执行位等已修，剩最后验证），全绿后打 `v0.0.1-beta` 标签发预发行版（Linux 包 + 通用/分架构 APK）
 2. 处理 OAuth 凭据（找原作者或自建 App），把浏览器登录打通
 3. Android TLS：随包分发 CA 证书并设 `CURLOPT_CAINFO`
 4. 仓库列表分页 + 仓库操作扩展（改描述、可见性、删除，scope 已含 `delete_repo`）

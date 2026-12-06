@@ -2,9 +2,9 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
-## [Unreleased] - app-core-flow 分支，2026-12-05
+## [Unreleased] - 2026-12-05 ~ 12-06
 
-共同维护阶段（成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 协作开发）的第一批改动，尚未合并回 `master`。
+共同维护阶段（成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 协作开发）的第一批改动，已合并至 `master`（2026-12-06）。
 
 ### Added
 
@@ -21,7 +21,7 @@
 
 ### 发行版状态
 
-- `v0.0.1-beta` **未发布**：多架构 APK 流水线已推进到 curl 依赖配置（OpenSSL 交叉检测通过），被 curl 8.16 的 Libpsl 硬依赖挡住；修复项 `-DCURL_USE_LIBPSL=OFF` 已列入 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)，明日执行
+- `v0.0.1-beta` **未发布**：多架构 APK 流水线已打通交叉编译全链并实际产出 universal 与 arm64-v8a 两个 APK，剩余验证项见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)
 
 ### Changed
 
@@ -38,6 +38,7 @@
 - 存储层读路径：`STOP_READING` 对借用的 JSON 子对象二次释放；`GetDataString` 返回悬空字符串。现在只释放根对象，字符串读返回调用方持有的堆拷贝（`DeserializeGitUserAuth` 相应适配）
 - `includes/storage/git.h`：声明补上 `extern "C"`，修复 C++ 侧链接失败
 - `-Wall -Wextra` 下可安全消除的警告全部清零（死常量、sign-compare、const 丢弃）；剩余 4 条为原作者刻意风格，见分诊报告
+- 安卓 APK 链路十项修复（详见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)）：已下架的 'tools' 包改用预装 SDK、sdkmanager 加入 PATH、NDK 重根化经 `CMAKE_PROJECT_INCLUDE` hook 绕过、curl 的 Libpsl 硬依赖关闭、per-ABI 汇总路径笔误、aqt 提取的 qt-cmake 执行位、补装桌面 Qt 并设置 `QT_HOST_PATH`、`target_link_libraries` 关键签名统一、移除 `#define NULL nullptr`（NDK clang 不认）、剔除预览平台 `android-36-ext19`（Qt gradle 模板无法解析）
 
 ### Security
 

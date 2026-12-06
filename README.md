@@ -4,7 +4,7 @@
 
 FOrMit 是一个用 C / C++（Qt6）写的 GitHub 项目管理助手：在软件内登录 GitHub（token 或浏览器 OAuth），列出你**拥有的以及有权限访问的**仓库，然后建仓库、邀请协作者、查看协作者权限。目标是把「开一个合作项目」变成填几张表单的事。
 
-作者：[MinecraftFom (Fom477)](https://github.com/MinecraftFom)，2026-11 创建。现由作者与成员 [@zzy89216-gif](https://github.com/zzy89216-gif) **共同维护、协作开发**，活跃分支为 `app-core-flow`。
+作者：[MinecraftFom (Fom477)](https://github.com/MinecraftFom)，2026-11 创建。现由作者与成员 [@zzy89216-gif](https://github.com/zzy89216-gif) **共同维护、协作开发**。
 
 ## 功能
 
@@ -44,7 +44,7 @@ cmake --build build
 
 改动涉及代码（`src/`、`includes/`、`cmake/`、`CMakeLists.txt`）后，GitHub Actions 的 **APK Build** 工作流会产出 5 个安装包：1 个**全架构通用版**（arm64-v8a / armeabi-v7a / x86_64 / x86 全打包）+ 4 个**按架构拆分版**，在 Actions 运行页面的 Artifacts 里下载 `FOrMit-android-apks`，传到手机上直接安装（需允许安装未知来源应用）。打包链路：Qt 6.4.2（四架构）+ NDK r25 + 现场交叉编译的 json-c / OpenSSL / curl 静态库 + Gradle。
 
-> 注：多架构 APK 流水线正在打通中（当前 CI 的 APK Build 可能是红的），进度与明日计划见 [issue #1](https://github.com/MinecraftFom/QT-Formit/issues/1)。
+> 注：多架构 APK 流水线已合并至 `master` 并在持续验证中（APK Build 可能仍有反复），进度与计划见 [issue #1](https://github.com/MinecraftFom/QT-Formit/issues/1)。
 
 ### 已知限制
 
