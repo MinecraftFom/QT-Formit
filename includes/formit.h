@@ -36,7 +36,7 @@ struct FormitInstance
     GitClientInfo   ClientInfo;
     GitUserAuth    *GitUser;
     StagerInstance *Stager;
-    FormitData      Storage;
+    FormitData     *Storage;
 };
 
 #endif

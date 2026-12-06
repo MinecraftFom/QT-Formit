@@ -3,70 +3,37 @@
 
 #include <cstdio>
 #include <cstring>
-
 #include <QApplication>
 
-#include <config.h>
+#include <constant.h>
+#include <git/auth.h>
 
+#include "boot.h"
 #include "gui/load.h"
 #include "gui/login_window.h"
 #include "gui/main_window.h"
 
 int main(int argc, char *argv[])
 {
+    // Headed check
+    if (argc > 1 && strcmp(argv[1], "--smoke") == 0)
+    {
+        printf("Headless detected, stopping program\n");
+        return -1;
+    }
+
+    const GitClientInfo ClientInfo = GetGitClientInfo();
+    StagerInstance *Stager = InitStages();
+
+    FormitInstance Formit(
+        APPLICATION,
+        VERSION,
+        CreateAppearanceData(1920, 1080, 16, "#ff0000", "#ff0000", "#ffffff", "#ffffff", "#ff0f00", "#ff0f00"), // Will be loaded after the first stage, defaulted to default
+        ClientInfo,
+        static_cast<GitUserAuth *>(malloc(sizeof(GitUserAuth))), // Will be filled after the git config load stage, if still null, then leave blank
+        Stager,
+        static_cast<FormitData *>(malloc(sizeof(FormitData))) // Will be filled after the load
+    );
+
     QApplication App(argc, argv);
-    SetupConfigs();
-
-    // // CI / headless check: verify the Qt platform loads and all GUI modules link
-    // if (argc > 1 && strcmp(argv[1], "--smoke") == 0)
-    // {
-    //     printf("Smoke test: Qt platform up, GUI modules linked.\n");
-    //     return 0;
-    // }
-    //
-    // Formit::QtUi::LoginWindow Login;
-    // if (Login.exec() != QDialog::Accepted)
-    //     return 0;
-    //
-    // Formit::QtUi::MainWindow Main(Login.GetAuth());
-    // Main.show();
-    StagerInstance *Stager = Init();
-    Stager = RegisterStage(Stager, 0, "Fom477 test");
-    Stager = RegisterStage(Stager, 1, "Nyangirl test");
-
-    for (int j = 0; j < 255; j++)
-        RegisterStep(Stager, 0, j, "awa_", [](auto p0, auto p1, auto p2) -> int {
-        // Pretend to be a mojangic (super slow) task
-        for (int i = 0; i < 10; i++)
-        {
-            printf("Neko\n");
-        }
-        usleep(100000);
-        return 0;
-    });
-
-    for (int j = 0; j < 255; j++)
-    RegisterStep(Stager, 1, j, "Nyan", [](auto p0, auto p1, auto p2) -> int {
-        // Pretend to be a maga-mojanic (super maga slow) task
-        for (int i = 0; i < 20; i++)
-        {
-            printf("Nyan");
-            // sleep(1);
-        }
-        usleep(50000);
-        return 0;
-    });
-
-    printf("Stager size: %d\n", Stager->StageCount);
-    printf("Stager step size at 0: %d\nStager step size at 1: %d", Stager->Stages[0]->StepCount, Stager->Stages[1]->StepCount);
-
-    Appearance *Appear = CreateAppearanceData(1920, 1080, 16, "#ff0000", "#ff0000", "#00ff00", "#00ff00", "#0000ff", "#0000ff");
-    FormitInstance Instance("Formit", "0.0.1", Appear, GitClientInfo(NULL, NULL), NULL, Stager, FormitData(0, 0, 0, 0, 0));
-    Formit::Gui::Load::FormitSplashScreen FormitApp(&Instance);
-
-    FormitApp.show();
-    FormitApp.StartLoadInBackground();
-    return App.exec();
-
-    // return 0;
 }
