@@ -55,6 +55,7 @@ void Formit::Gui::Load::FormitSplashScreen::Load()
     for (int StageIndex = 0; StageIndex < StageCount; StageIndex++) // Stage Index
     {
         Stager->CurrentStepIndex = 0;
+        Stager->CurrentStageIndex = StageIndex;
         const int StepCount = Stager->Stages[StageIndex]->StepCount;
 
         for (int StepIndex = 0; StepIndex < StepCount; StepIndex++)
@@ -63,11 +64,7 @@ void Formit::Gui::Load::FormitSplashScreen::Load()
             Stager->CurrentStepIndex = StepIndex;
 
             QMetaObject::invokeMethod(this, [this]() { this->update(); }, Qt::QueuedConnection);
-            // sleep(1); // Delay between each step
         }
-
-        Stager->CurrentStageIndex = StageIndex;
-        // sleep(5); // Delay between each stage
     }
 }
 

@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
             printf("Nyan");
             // sleep(1);
         }
-        sleep(1);
+        usleep(50000);
         return 0;
     });
 
