@@ -32,7 +32,7 @@ StagerInstance *RegisterStage(StagerInstance *Instance, const int Index, const c
     return New;
 }
 
-void RegisterStep(StagerInstance *Instance, const int StageIndex, const int Index, const char *DisplayName, int (*SteppingFunction)(StagerInstance *Instance, Stage *Stage, Step *Step))
+void RegisterStep(StagerInstance *Instance, const int StageIndex, const int Index, const char *DisplayName, int (*SteppingFunction)(FormitInstance *Application, StagerInstance *Instance, Stage *Stage, Step *Step))
 {
     const Stage *Original = Instance->Stages[StageIndex];
     const int Size        = Original->StepCount <= Index? Index + 1: Original->StepCount;
