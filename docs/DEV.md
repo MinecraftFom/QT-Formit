@@ -16,6 +16,7 @@
 * If you are trying to add some cross-platform functionalities, remember to add the platform check using c macros
 * Only use cplusplus when you are coding gui in QT, otherwise, use c
 * Only do modification and file addition, file deletion is strictly banned. If you have to do so, contact Fom477
+* All header files should be put under `includes`, while all the code files should be put under `src`
 
 ## Copyright
 
