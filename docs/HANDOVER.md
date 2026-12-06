@@ -8,7 +8,7 @@
 - 原作者：MinecraftFom（自称 Fom477），仓库创建于 2026-11-21
 - 仓库描述：*Don't sway alone in your notebook to figure out your plans*
 - 定位：C 后端 + Qt6 界面的 GitHub 项目管理助手（登录、建仓库、协作者管理）
-- 原始仓库只有一个 commit（`fb20a91`），之后由接手者以 `app-core-flow` 分支继续开发
+- 原始仓库只有一个 commit（`fb20a91`），之后由成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 以 `app-core-flow` 分支继续开发
 
 ## 2. 当前状态（截至 2026-12-05 收工）
 
@@ -29,7 +29,7 @@
 | 存储 | `src/api/storage.c`、`src/serialize/git.c`、`src/api/appdata.c` | 基于 fd 的 JSON 键值存储；登录态读写已接线（`$HOME/.formit`，目录 fd 由 `OpenAppDataDir` 提供） |
 | 日志 | `src/logging/logging.c` | ANSI 彩色 Logger（未广泛使用） |
 | 舞台 | `src/boot/stager.c` | 分阶段启动向导框架，`StageWork` / `StepWork` 是 TODO 空壳 |
-| 界面 | `src/gui/` | 接手者新增的 Qt Widgets 界面（`Formit::QtUi` 命名空间） |
+| 界面 | `src/gui/` | 接手成员 @zzy89216-gif 新增的 Qt Widgets 界面（`Formit::QtUi` 命名空间） |
 
 ### 关键类型
 
@@ -43,7 +43,7 @@
 - `src/gui/` 下的界面走标准 Qt Widgets，命名空间 `Formit::QtUi`，网络操作用 `std::thread` + `QMetaObject::invokeMethod` 回主线程
 - 原作者的自绘界面方案（`includes/gui.h`，`Formit::Gui::GuiComponent`，onClick/OnDrag/OnDraw）**保留未动**，未来若采用自绘路线再迁移
 
-## 4. 接手以来做的改动
+## 4. 接手以来做的改动（成员 @zzy89216-gif）
 
 ### 修复的 bug
 
