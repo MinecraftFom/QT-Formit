@@ -3,7 +3,7 @@
 
 #include <build_check.h>
 #include <git/auth.h>
-#include <git/secret.h>
+#include <git/_secret.h> // Renamed by Fom477 in 5c3bd66 to avoid clashing with a local real-credentials file
 #include <git/sock.h>
 
 #if !BUILD_CHECK(GIT_AUTH)
