@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
     FormitInstance Formit(
         APPLICATION,
         VERSION,
-        CreateAppearanceData(1920, 1080, 16, "#ff0000", "#ff0000", "#ffff00", "#ffff00", "#ffffff", "#ffffff"), // Will be loaded after the first stage, defaulted to default
+        CreateAppearanceData(1920, 1080, 16, "#ff00ff", "#ff00ff", "#00ffff", "#00ffff", "#ffffff", "#ffffff"), // Will be loaded after the first stage, defaulted to default
         ClientInfo,
         static_cast<GitUserAuth *>(malloc(sizeof(GitUserAuth))), // Will be filled after the git config load stage, if still null, then leave blank
         Stager,

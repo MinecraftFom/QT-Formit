@@ -80,10 +80,10 @@ static int Configuration$ConfigAppearance(FormitInstance *Application, StagerIns
     Application->AppearanceSettings->DefaultWidth  = Dw <= 0? 1920: Dw;
     Application->AppearanceSettings->FontSize      = Fs <= 0? 16:   Fs;
 
-    Application->AppearanceSettings->LoadingScreen->StageFontColorHex  = StageFCH?  StageFCH  : "#ff0000";
-    Application->AppearanceSettings->LoadingScreen->StepFontColorHex   = StepFCH?   StepFCH   : "#ff0000";
-    Application->AppearanceSettings->LoadingScreen->StageBarColorHex   = StageBCH?  StageBCH  : "#ffff00";
-    Application->AppearanceSettings->LoadingScreen->StepBarColorHex    = StepBCH?   StepBCH   : "#ffff00";
+    Application->AppearanceSettings->LoadingScreen->StageFontColorHex  = StageFCH?  StageFCH  : "#ff00ff";
+    Application->AppearanceSettings->LoadingScreen->StepFontColorHex   = StepFCH?   StepFCH   : "#ff00ff";
+    Application->AppearanceSettings->LoadingScreen->StageBarColorHex   = StageBCH?  StageBCH  : "#00ffff";
+    Application->AppearanceSettings->LoadingScreen->StepBarColorHex    = StepBCH?   StepBCH   : "#00ffff";
     Application->AppearanceSettings->LoadingScreen->StageBarBgColorHex = StageBBCH? StageBBCH : "#ffffff";
     Application->AppearanceSettings->LoadingScreen->StepBarBgColorHex  = StepBBCH?  StepBBCH  : "#ffffff";
 
