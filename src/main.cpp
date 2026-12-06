@@ -17,20 +17,17 @@ int main(int argc, char *argv[])
     QApplication App(argc, argv);
     SetupConfigs();
 
-    // CI / headless check: verify the Qt platform loads and all GUI modules
-    // link. Must exit BEFORE the boot sequence, otherwise the smoke test
-    // never returns and CI times out.
-    if (argc > 1 && strcmp(argv[1], "--smoke") == 0)
-    {
-        printf("Smoke test: Qt platform up, GUI modules linked.\n");
-        return 0;
-    }
-
-    // NOTE: the login -> main window flow is temporarily commented out while
-    // the splash screen boot sequence is under construction (Fom477).
+    // // CI / headless check: verify the Qt platform loads and all GUI modules link
+    // if (argc > 1 && strcmp(argv[1], "--smoke") == 0)
+    // {
+    //     printf("Smoke test: Qt platform up, GUI modules linked.\n");
+    //     return 0;
+    // }
+    //
     // Formit::QtUi::LoginWindow Login;
     // if (Login.exec() != QDialog::Accepted)
     //     return 0;
+    //
     // Formit::QtUi::MainWindow Main(Login.GetAuth());
     // Main.show();
     StagerInstance *Stager = Init();
@@ -64,9 +61,7 @@ int main(int argc, char *argv[])
     printf("Stager step size at 0: %d\nStager step size at 1: %d", Stager->Stages[0]->StepCount, Stager->Stages[1]->StepCount);
 
     Appearance *Appear = CreateAppearanceData(1920, 1080, 16, "#ff0000", "#ff0000", "#00ff00", "#00ff00", "#0000ff", "#0000ff");
-    // Brace aggregate initialization: the parenthesized form (P0960) is not
-    // supported by the NDK's clang, which broke the android build
-    FormitInstance Instance{"Formit", "0.0.1", Appear, GitClientInfo{NULL, NULL}, NULL, Stager, FormitData{0, 0, 0, 0, 0}};
+    FormitInstance Instance("Formit", "0.0.1", Appear, GitClientInfo(NULL, NULL), NULL, Stager, FormitData(0, 0, 0, 0, 0));
     Formit::Gui::Load::FormitSplashScreen FormitApp(&Instance);
 
     FormitApp.show();
