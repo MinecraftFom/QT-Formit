@@ -1,6 +1,6 @@
 # 交接文档（Handover）
 
-面向接手维护 FOrMit 的开发者。读完这份文档，你应该能在不联系原作者的情况下继续开发。
+面向 FOrMit 的共同维护者（原作者 [MinecraftFom](https://github.com/MinecraftFom) 与成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 协作开发）。读完这份文档，你应该能顺畅接上当前的开发节奏。
 
 ## 1. 项目背景
 
@@ -29,7 +29,7 @@
 | 存储 | `src/api/storage.c`、`src/serialize/git.c`、`src/api/appdata.c` | 基于 fd 的 JSON 键值存储；登录态读写已接线（`$HOME/.formit`，目录 fd 由 `OpenAppDataDir` 提供） |
 | 日志 | `src/logging/logging.c` | ANSI 彩色 Logger（未广泛使用） |
 | 舞台 | `src/boot/stager.c` | 分阶段启动向导框架，`StageWork` / `StepWork` 是 TODO 空壳 |
-| 界面 | `src/gui/` | 接手成员 @zzy89216-gif 新增的 Qt Widgets 界面（`Formit::QtUi` 命名空间） |
+| 界面 | `src/gui/` | 成员 @zzy89216-gif 新增的 Qt Widgets 界面（`Formit::QtUi` 命名空间） |
 
 ### 关键类型
 
@@ -43,7 +43,7 @@
 - `src/gui/` 下的界面走标准 Qt Widgets，命名空间 `Formit::QtUi`，网络操作用 `std::thread` + `QMetaObject::invokeMethod` 回主线程
 - 原作者的自绘界面方案（`includes/gui.h`，`Formit::Gui::GuiComponent`，onClick/OnDrag/OnDraw）**保留未动**，未来若采用自绘路线再迁移
 
-## 4. 接手以来做的改动（成员 @zzy89216-gif）
+## 4. 共同维护以来做的改动（成员 @zzy89216-gif）
 
 ### 修复的 bug
 

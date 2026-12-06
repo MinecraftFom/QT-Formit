@@ -4,7 +4,7 @@
 
 FOrMit 是一个用 C / C++（Qt6）写的 GitHub 项目管理助手：在软件内登录 GitHub（token 或浏览器 OAuth），列出你**拥有的以及有权限访问的**仓库，然后建仓库、邀请协作者、查看协作者权限。目标是把「开一个合作项目」变成填几张表单的事。
 
-原作者：[MinecraftFom (Fom477)](https://github.com/MinecraftFom)，2026-11 创建。现由成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 接手维护，活跃分支为 `app-core-flow`。
+作者：[MinecraftFom (Fom477)](https://github.com/MinecraftFom)，2026-11 创建。现由作者与成员 [@zzy89216-gif](https://github.com/zzy89216-gif) **共同维护、协作开发**，活跃分支为 `app-core-flow`。
 
 ## 功能
 

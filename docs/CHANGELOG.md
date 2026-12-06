@@ -4,7 +4,7 @@
 
 ## [Unreleased] - app-core-flow 分支，2026-12-05
 
-接手开发后的第一批改动，尚未合并回 `master`。
+共同维护阶段（成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 协作开发）的第一批改动，尚未合并回 `master`。
 
 ### Added
 
