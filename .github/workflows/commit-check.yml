@@ -70,8 +70,10 @@ jobs:
           if [[ "$EVENT_NAME" == "push" ]]; then
             if real_commit "$BEFORE" && real_commit "$AFTER" \
                && git merge-base --is-ancestor "$BEFORE" "$AFTER" 2>/dev/null; then
-              # Regular push: exactly the commits this push added.
-              git rev-list --no-merges "$BEFORE..$AFTER" >> commitlint-shas.txt
+              # Regular push: exactly what this push added on the first-parent
+              # chain. --first-parent keeps merge pushes from re-linting
+              # commits that were already linted when their branch was pushed.
+              git rev-list --no-merges --first-parent "$BEFORE..$AFTER" >> commitlint-shas.txt
             else
               # New branch (all-zero before) or force push (before is not an
               # ancestor): use the per-push commit list from the webhook
@@ -85,8 +87,9 @@ jobs:
           elif [[ "$EVENT_NAME" == "pull_request" ]]; then
             if real_commit "$BEFORE" && real_commit "$PR_HEAD" \
                && git merge-base --is-ancestor "$BEFORE" "$PR_HEAD" 2>/dev/null; then
-              # synchronize: only what the latest push added to the PR head.
-              git rev-list --no-merges "$BEFORE..$PR_HEAD" >> commitlint-shas.txt
+              # synchronize: only what the latest push added to the PR head
+              # (first-parent: merge-ins were already linted on their push).
+              git rev-list --no-merges --first-parent "$BEFORE..$PR_HEAD" >> commitlint-shas.txt
             else
               # opened / reopened (or unusable delta): the push workflow
               # already linted every pushed commit; checking the whole PR
