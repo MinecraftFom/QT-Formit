@@ -22,4 +22,10 @@ struct AppearanceLoadingScreen
     const char *StageBarBgColorHex, *StepBarBgColorHex;
 };
 
+#ifdef __cplusplus
+extern "C" Appearance *CreateAppearanceData(int Dw, int Dh, int Fs, const char *StageFCH, const char *StepFCH, const char *StageBCH, const char *StepBCH, const char *StageBBCH, const char *StepBBCH);
+#else
+Appearance *CreateAppearanceData(int Dw, int Dh, int Fs, const char *StageFCH, const char *StepFCH, const char *StageBCH, const char *StepBCH, const char *StageBBCH, const char *StepBBCH);
+#endif
+
 #endif
