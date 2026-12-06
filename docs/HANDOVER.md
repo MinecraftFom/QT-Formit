@@ -69,7 +69,7 @@
 
 ## 5. 已知问题与技术债
 
-1. **OAuth App 凭据是占位符**：`includes/git/secret.h` 只有 `PLACEHOLDER_...`，浏览器登录按钮会失败。需要原作者提供真实凭据，或自己注册一个 GitHub OAuth App（回调地址 `http://127.0.0.1:8080`，scope 至少 `repo`），再替换本地文件（不要提交）
+1. **OAuth App 凭据是占位符**：`../includes/git/_secret.h` 只有 `PLACEHOLDER_...`，浏览器登录按钮会失败。需要原作者提供真实凭据，或自己注册一个 GitHub OAuth App（回调地址 `http://127.0.0.1:8080`，scope 至少 `repo`），再替换本地文件（不要提交）
 2. `GetAccessibleRepos` 只取前 100 个仓库，未做分页
 3. `FormitData` 的五个 fd 仍未使用；登录态持久化走的是新增的 `$HOME/.formit` 目录（`OpenAppDataDir`），两者尚未统一
 4. `StartBrowser` 在 Windows / macOS 分支是 TODO，Android 上无 `xdg-open`（浏览器登录在 APK 里不可用，token 登录可用）

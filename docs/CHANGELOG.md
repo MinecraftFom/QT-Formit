@@ -43,7 +43,7 @@
 ### Security
 
 - 确认仓库与全部提交历史不含真实凭据与个人隐私信息
-- `includes/git/secret.h` 保持占位状态，真实 OAuth App 凭据永不入库
+- `../includes/git/_secret.h` 保持占位状态，真实 OAuth App 凭据永不入库
 - 删除调试日志中打印 access token 的两处输出，改为只记录字节数
 
 ## [原始仓库] - 2026-11-21

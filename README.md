@@ -71,7 +71,7 @@ QT_QPA_PLATFORM=offscreen ./build/FOrMit --smoke
 
 ## 隐私与安全
 
-- 仓库内**不包含任何真实凭据**：`includes/git/secret.h` 只有占位字符串，真实 OAuth App 凭据永远不入库
+- 仓库内**不包含任何真实凭据**：`includes/git/_secret.h` 只有占位字符串，真实 OAuth App 凭据永远不入库
 - Token 登录方式的凭据仅保存在内存里，**不写磁盘、不入库**
 - 开发者本地如需真实凭据，放进 `includes/git/secret.local.h`（已被 `.gitignore` 排除）
 - 详见 [docs/SECURITY.md](docs/SECURITY.md)
