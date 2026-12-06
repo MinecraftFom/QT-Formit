@@ -17,8 +17,9 @@ struct Appearance
 
 struct AppearanceLoadingScreen
 {
-    const char *StageFontColorHex, *StepFontColorHex;
-    const char *StageBarColorHex , *StepBarColorHex;
+    const char *StageFontColorHex , *StepFontColorHex;
+    const char *StageBarColorHex  , *StepBarColorHex;
+    const char *StageBarBgColorHex, *StepBarBgColorHex;
 };
 
 #endif
