@@ -26,6 +26,7 @@ on:
       - "includes/**"
       - "cmake/**"
       - "CMakeLists.txt"
+      - ".github/scripts/**"
       - ".github/workflows/apk.yml"
   workflow_dispatch:
   workflow_call:

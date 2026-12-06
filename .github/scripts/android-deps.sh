@@ -184,5 +184,5 @@ find "$DEPS" -maxdepth 2 -type d | sort
 echo "--- static archives ---"
 find "$DEPS" -name '*.a' | sort
 echo "--- cmake config files ---"
-find "$DEPS/lib" -path '*/cmake/*' -name '*config.cmake' | sort
+find "$DEPS" -path '*/lib/cmake/*' -name '*config.cmake' | sort
 echo "=== Android native dependencies built OK (per-ABI under $DEPS) ==="
