@@ -64,7 +64,12 @@ void Formit::Gui::Load::FormitSplashScreen::Load()
 
             QMetaObject::invokeMethod(this, [this]() { this->update(); }, Qt::QueuedConnection);
         }
+
+        usleep(100000);
     }
+
+    sleep(1);
+    this->close();
 }
 
 // Located at x 1/2, y 3/4
