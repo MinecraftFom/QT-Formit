@@ -1,0 +1,170 @@
+name: APK Build
+
+# Android APK builds: Qt 6.4.2 (all four ABIs) + NDK + Gradle.
+# Produces 5 APKs in one job:
+#   universal (arm64-v8a + armeabi-v7a + x86_64 + x86, via Qt multi-ABI)
+#   plus one APK per ABI, named FOrMit-android-<abi>.apk.
+#
+# We do NOT use android-actions/setup-android: it runs "sdkmanager --install
+# tools" internally, but the 'tools' package was removed from the current SDK
+# repository ("Failed to find package 'tools'"). The ubuntu-24.04 runner image
+# already ships a full Android SDK at /usr/local/lib/android/sdk; the 24.04
+# image does not put sdkmanager on PATH, so we add it via $GITHUB_PATH.
+#
+# The app links CURL::libcurl and json-c::json-c, which the Android NDK does
+# not provide, so .github/scripts/android-deps.sh cross-compiles static
+# json-c / OpenSSL / curl into "$RUNNER_TEMP/deps/<abi>" per ABI. The workflow
+# exports FORMIT_DEPS="$RUNNER_TEMP/deps" via $GITHUB_ENV and CMakeLists.txt
+# resolves the right prefix from $ANDROID_ABI (including inside the Qt
+# multi-ABI sub-configures, which run at build time).
+
+on:
+  push:
+    branches: [ "**" ]
+    paths:
+      - "src/**"
+      - "includes/**"
+      - "cmake/**"
+      - "CMakeLists.txt"
+      - ".github/scripts/**"
+      - ".github/workflows/apk.yml"
+  workflow_dispatch:
+  workflow_call:
+
+env:
+  # Android SDK preinstalled on the ubuntu-24.04 runner image.
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+  # Installed below; qt-cmake's Android toolchain requires ANDROID_NDK_ROOT.
+  ANDROID_NDK_ROOT: /usr/local/lib/android/sdk/ndk/25.2.9519653
+  # ABIs for .github/scripts/android-deps.sh (space separated).
+  FORMIT_ABIS: "arm64-v8a armeabi-v7a x86_64 x86"
+
+jobs:
+  build-apk:
+    name: Build Android APKs (multi-ABI)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK (preinstalled on runner)
+        run: |
+          # The 24.04 image ships the SDK but does not put sdkmanager on PATH
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            echo "::error::sdkmanager not found at $ANDROID_HOME/cmdline-tools/latest/bin"
+            exit 1
+          fi
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          echo "sdkmanager $("$SDKMANAGER" --version)"
+          # Pre-accept all SDK licenses so component installs (and any NDK /
+          # build-tools auto-install done by the Android Gradle Plugin during
+          # the Gradle step) never block on an interactive prompt.
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          # The image ships preview "extension" platforms like android-36-ext19;
+          # androiddeployqt picks the highest platform and Qt 6.4's gradle
+          # template cannot parse the ext suffix ("For input string: ext19").
+          # Keep only android-33, which AGP 7.2 (Qt 6.4's template) targets.
+          for d in "$ANDROID_HOME"/platforms/android-*; do
+            [ "$(basename "$d")" = "android-33" ] || rm -rf "$d"
+          done
+          ls "$ANDROID_HOME/platforms/"
+
+      - name: Install NDK and SDK components
+        run: |
+          sdkmanager --install \
+            "ndk;25.2.9519653" \
+            "platforms;android-33" \
+            "platforms;android-34" \
+            "build-tools;33.0.2" \
+            "build-tools;34.0.0" > /dev/null
+          ls "$ANDROID_NDK_ROOT"
+
+      - name: Install Qt 6.4.2 for Android (all ABIs)
+        run: |
+          # Ubuntu 24.04 marks the system Python as externally managed
+          # (PEP 668), so a plain "pip3 install" fails; --break-system-packages
+          # is the supported workaround on the runner image.
+          # aqtinstall is pinned to 3.1.x: newer majors may change the CLI.
+          pip3 install -q --break-system-packages "aqtinstall==3.1.*"
+          # /opt is root-owned on hosted runners (aqt would fail to create
+          # /opt/Qt); $RUNNER_TEMP is guaranteed writable for the whole job.
+          # Qt multi-ABI needs one Qt per ABI: android_arm64_v8a, android_armv7,
+          # android_x86_64, android_x86 (same names as the Qt install dirs).
+          for arch in android_arm64_v8a android_armv7 android_x86_64 android_x86; do
+            aqt install-qt linux android 6.4.2 "$arch" --outputdir "$RUNNER_TEMP/Qt"
+          done
+          # Cross-compiled Qt demands a host Qt of the same version for its
+          # build tools (moc/rcc): QT_HOST_PATH must point at it.
+          aqt install-qt linux desktop 6.4.2 gcc_64 --outputdir "$RUNNER_TEMP/Qt"
+          # Some aqt-extracted android packages ship qt-cmake without the
+          # executable bit (observed on android_armv7)
+          chmod +x "$RUNNER_TEMP"/Qt/6.4.2/*/bin/qt-cmake
+          ls "$RUNNER_TEMP/Qt/6.4.2/"
+
+      - name: Build Android native dependencies (json-c, OpenSSL, curl, per ABI)
+        run: |
+          bash .github/scripts/android-deps.sh
+          # Exported for every later step (including the Qt multi-ABI
+          # sub-configures, which are re-configured at *build* time).
+          echo "FORMIT_DEPS=$RUNNER_TEMP/deps" >> "$GITHUB_ENV"
+
+      - name: Build APKs (universal + one per ABI)
+        run: |
+          QT="$RUNNER_TEMP/Qt/6.4.2"
+          build_one() { # build_one <name> <qt-cmake> <abis|''> <android_abi>
+            local name="$1" qtcmake="$2" abis="$3" android_abi="$4"
+            local b="build-$name"
+            if [ -n "$abis" ]; then
+              export FORMIT_QT_ABIS="$abis"   # multi-ABI (universal) build
+            else
+              unset FORMIT_QT_ABIS            # single-ABI build (Qt default)
+            fi
+            echo "=== building $b (ABI $android_abi, abis '${abis:-<default>}') ==="
+            "$qtcmake" -S . -B "$b" -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DQT_HOST_PATH="$QT/gcc_64" \
+              -DANDROID_ABI="$android_abi" \
+              -DANDROID_PLATFORM=android-23
+            cmake --build "$b" --parallel
+            local apk
+            apk="$(find "$b" -name '*.apk' | head -n1)"
+            if [ -z "$apk" ]; then
+              echo "::error::No APK was produced in $b"
+              exit 1
+            fi
+            cp "$apk" "FOrMit-android-$name.apk"
+            ls -la "FOrMit-android-$name.apk"
+          }
+
+          # Universal: one build tree, Qt reconfigures per ABI internally.
+          # Must use the arm64 qt-cmake: its toolchain points at the arm64 Qt.
+          build_one universal "$QT/android_arm64_v8a/bin/qt-cmake" \
+            "arm64-v8a;armeabi-v7a;x86_64;x86" arm64-v8a
+
+          # Per-ABI: each build uses the matching Qt (libs are per-ABI).
+          build_one arm64-v8a   "$QT/android_arm64_v8a/bin/qt-cmake" "" arm64-v8a
+          build_one armeabi-v7a "$QT/android_armv7/bin/qt-cmake"     "" armeabi-v7a
+          build_one x86_64      "$QT/android_x86_64/bin/qt-cmake"    "" x86_64
+          build_one x86         "$QT/android_x86/bin/qt-cmake"       "" x86
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: FOrMit-android-apks
+          path: |
+            FOrMit-android-universal.apk
+            FOrMit-android-arm64-v8a.apk
+            FOrMit-android-armeabi-v7a.apk
+            FOrMit-android-x86_64.apk
+            FOrMit-android-x86.apk
+          if-no-files-found: error

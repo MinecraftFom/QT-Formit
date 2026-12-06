@@ -1,0 +1,33 @@
+# Normalize line endings: text files are stored with LF in the index.
+* text=auto
+
+# Sources and build scripts: LF in the working tree on every OS.
+*.c   text eol=lf
+*.h   text eol=lf
+*.cpp text eol=lf
+*.hpp text eol=lf
+CMakeLists.txt text eol=lf
+*.cmake text eol=lf
+*.sh  text eol=lf
+*.js  text eol=lf
+*.json text eol=lf
+*.md  text eol=lf
+*.txt text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Windows-only scripts keep CRLF if they ever appear.
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.apk binary
+
+# Keep documentation out of GitHub language statistics.
+*.md linguist-documentation
+analysis/** linguist-documentation

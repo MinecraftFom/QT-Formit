@@ -20,3 +20,6 @@ CMakeLists.txt.user*
 
 # Local secrets (never commit real OAuth credentials)
 includes/git/secret.local.h
+
+# Local tooling
+node_modules/

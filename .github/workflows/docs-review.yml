@@ -1,0 +1,42 @@
+name: Docs Review
+
+# Reviews markdown documentation whenever it changes. While the repository
+# has no .md files, this job passes trivially and reports that fact.
+
+on:
+  push:
+    branches: [ "**" ]
+    paths:
+      - "**/*.md"
+      - ".github/workflows/docs-review.yml"
+  pull_request:
+    paths:
+      - "**/*.md"
+  workflow_dispatch:
+
+jobs:
+  markdown:
+    name: Markdown lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for markdown files
+        id: docs
+        run: |
+          if compgen -G '**/*.md' > /dev/null; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: markdownlint
+        if: steps.docs.outputs.found == 'true'
+        run: npx -y markdownlint-cli "**/*.md"
+
+      - name: No documentation yet
+        if: steps.docs.outputs.found == 'false'
+        run: echo "No markdown files in the repository yet - nothing to review."

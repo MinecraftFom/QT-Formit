@@ -80,7 +80,7 @@ GitUserAuth *ExchangeToken(const int Port, char *AuthCode, const char *ClientID,
         goto OnError;
     }
 
-    printf("Successfully got response: %s\n", Mem.Memory);
+    printf("Token exchange response received (%zu bytes, content not logged)\n", Mem.Size);
     json_object *Response = json_tokener_parse(Mem.Memory);
     free(Mem.Memory); // Memory leak is annoying
 
@@ -97,8 +97,21 @@ GitUserAuth *ExchangeToken(const int Port, char *AuthCode, const char *ClientID,
 
     json_object_put(Response);
 
+    if (!AccessTokenResponse)
+    {
+        Error = "GithubError: Response does not contain an access token (wrong client credentials or expired code?)";
+        goto OnError;
+    }
+
     const GitUser *UserInfo = GetUserProperty(AccessTokenResponse);
-    printf("Got access token: %s\n", AccessTokenResponse);
+    printf("Got access token (content not logged)\n");
+
+    if (!UserInfo)
+    {
+        free(AccessTokenResponse);
+        Error = "GithubError: Failed to fetch user info with the access token";
+        goto OnError;
+    }
 
     const GitUser UserInfoCopied = {.UserDisplayName = UserInfo->UserDisplayName, .UserMail = UserInfo->UserMail, .UserName = UserInfo->UserName};
 
@@ -241,7 +254,7 @@ char *StartLoopback(const int Port, const char *ClientID) // Starts a server of 
     Code += 5;
     char AuthCode[128] = {0};
     int  I = 0;
-    while (Code[I] /*Code[I] is a valid byte*/ && Code[I] != ' ' && Code[I] != '&' && Code[I] != '\0' && I < sizeof(AuthCode) - 1)
+    while (Code[I] /*Code[I] is a valid byte*/ && Code[I] != ' ' && Code[I] != '&' && Code[I] != '\0' && I < (int)(sizeof(AuthCode) - 1))
     {
         AuthCode[I] = Code[I];
         I++;

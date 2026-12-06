@@ -50,7 +50,7 @@ jobs:
 
       - name: Smoke test (binary runs)
         run: |
-          ./build/FOrMit
+          QT_QPA_PLATFORM=offscreen ./build/FOrMit --smoke
           echo "Binary exited with code $?"
 
       - name: Upload binary

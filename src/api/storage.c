@@ -12,10 +12,9 @@
 
 #include <storage/storage.h>
 
-#ifdef NULL
-#undef NULL
-#endif
-#define NULL nullptr
+#include <stddef.h> // Standard NULL: the old "#define NULL nullptr" hack
+                    // breaks on the NDK's clang, where nullptr is not a
+                    // keyword in C mode
 
 #define START_READING(DEFAULT, TYPE) \
     TYPE Result = DEFAULT; \
@@ -30,7 +29,6 @@
 
 #define STOP_READING(DEFAULT, TYPE) \
     json_object_put(Root); \
-    json_object_put(Object2); \
     Exit: \
     close(JFD); \
     Exit2: \
@@ -102,8 +100,17 @@ long GetDataLong(DataPath *Path, DataPath *JsonPath, const int FD)
 long long GetDataLongLong(DataPath *Path, DataPath *JsonPath, const int FD)
     READ_FUNCTION_TEMPLATE_2(json_object_get_int64, 0LL)
 
+// String reads must copy out before the JSON tree is released by
+// STOP_READING, and callers own the returned heap string
 const char *GetDataString(DataPath *Path, DataPath *JsonPath, const int FD)
-    READ_FUNCTION_TEMPLATE(json_object_get_string, NULL, const char *);
+{
+    START_READING(NULL, const char *)
+
+    const char *Raw = Object2? json_object_get_string(Object2): NULL;
+    Result = Raw? strdup(Raw): NULL;
+
+    STOP_READING(NULL, const char *)
+}
 
 void StoreDataBool    (DataPath *Path, DataPath *JsonPath, const int FD, const int Bool)
     STORE_FUNCTION_TEMPLATE(Bool, json_object_new_boolean)

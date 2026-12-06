@@ -16,7 +16,7 @@
 #error PreprocessorError: Module not found
 #endif
 
-char *AddCollaborator(const GitUserAuth User, const char *Repo, const char *UserName, const char *Permission)
+char *AddCollaboratorOn(const GitUserAuth User, const char *Owner, const char *Repo, const char *UserName, const char *Permission)
 {
     printf("Adding collaborator %s with permission %s\n", UserName, Permission);
 
@@ -25,7 +25,7 @@ char *AddCollaborator(const GitUserAuth User, const char *Repo, const char *User
     char Header[512];
 
     snprintf(Body, sizeof(Body), "{\"permission\":\"%s\"}", Permission);
-    snprintf(Dest, sizeof(Dest), "https://api.github.com/repos/%s/%s/collaborators/%s", User.User.UserName, Repo, UserName);
+    snprintf(Dest, sizeof(Dest), "https://api.github.com/repos/%s/%s/collaborators/%s", Owner, Repo, UserName);
     snprintf(Header, sizeof(Header), "Authorization: Bearer %s", User.UserToken);
 
     struct curl_slist *Headers = NULL;
@@ -46,9 +46,14 @@ char *AddCollaborator(const GitUserAuth User, const char *Repo, const char *User
     return Response;
 }
 
+char *AddCollaborator(const GitUserAuth User, const char *Repo, const char *UserName, const char *Permission)
+{
+    return AddCollaboratorOn(User, User.User.UserName, Repo, UserName, Permission);
+}
+
 char *AddCollaboratorSimple(const GitUserAuth User, const GitRepoProperty Repo, const char *UserName, const char *Permission)
 {
-    return AddCollaborator(User, Repo.RepoName, UserName, Permission);
+    return AddCollaboratorOn(User, Repo.OwnerName? Repo.OwnerName: User.User.UserName, Repo.RepoName, UserName, Permission);
 }
 
 GitCollaborator CreateCollaborator(const char *Name, const int PermissionAdmin, const int PermissionMaintain, const int PermissionPull, const int PermissionPush, const int PermissionTriage)
@@ -62,24 +67,34 @@ GitCollaboratorList *ExtendCollaborator(GitCollaboratorList *List, const GitColl
     if (!List)
     {
         GitCollaboratorList *NewList = malloc(sizeof(GitCollaboratorList) + sizeof(GitCollaborator));
-        NewList->Users[NewList->Size] = Collaborator;
+        if (!NewList)
+            return NULL;
+
+        NewList->Size = 0;
+        NewList->Users[0] = Collaborator;
         NewList->Size = 1;
         return NewList;
     }
 
-    GitCollaboratorList *NewList = realloc(List, sizeof(GitCollaborator) * (List->Size + 1));
+    // The list header must be preserved across realloc, otherwise the next
+    // access of NewList->Size reads freed memory
+    const size_t NewSize = List->Size + 1;
+    GitCollaboratorList *NewList = realloc(List, sizeof(GitCollaboratorList) + sizeof(GitCollaborator) * NewSize);
+    if (!NewList)
+        return NULL;
+
     NewList->Users[NewList->Size] = Collaborator;
-    NewList->Size++;
+    NewList->Size = NewSize;
     return NewList;
 }
 
-GitCollaboratorList *GetCollaborators(const GitUserAuth UserAuth, const char *Repo)
+GitCollaboratorList *GetCollaboratorsOn(const GitUserAuth UserAuth, const char *Owner, const char *Repo)
 {
     printf("Getting repo collaborators of repo %s from user %s\n", Repo, UserAuth.User.UserName);
     char FullUrl[256];
     char Header[512];
 
-    snprintf(FullUrl, sizeof(FullUrl), "https://api.github.com/repos/%s/%s/collaborators", UserAuth.User.UserName, Repo);
+    snprintf(FullUrl, sizeof(FullUrl), "https://api.github.com/repos/%s/%s/collaborators", Owner, Repo);
     snprintf(Header, sizeof(Header), "Authorization: Bearer %s", UserAuth.UserToken);
     struct curl_slist *Headers = NULL;
     Headers = curl_slist_append(Headers, Header);
@@ -104,7 +119,7 @@ GitCollaboratorList *GetCollaborators(const GitUserAuth UserAuth, const char *Re
     const json_object *JsonResponse = json_tokener_parse(Response);
     const size_t Length = json_object_array_length(JsonResponse);
 
-    for (int i = 0; i < Length; i++)
+    for (size_t i = 0; i < Length; i++)
     {
         const json_object *CurrentItem = json_object_array_get_idx(JsonResponse, i);
         const json_object *Permission  = json_object_object_get(CurrentItem, "permissions");
@@ -133,7 +148,12 @@ GitCollaboratorList *GetCollaborators(const GitUserAuth UserAuth, const char *Re
     return List;
 }
 
+GitCollaboratorList *GetCollaborators(const GitUserAuth UserAuth, const char *Repo)
+{
+    return GetCollaboratorsOn(UserAuth, UserAuth.User.UserName, Repo);
+}
+
 GitCollaboratorList *GetCollaboratorSimple(const GitUserAuth UserAuth, const GitRepoProperty Repo)
 {
-    return GetCollaborators(UserAuth, Repo.RepoName);
+    return GetCollaboratorsOn(UserAuth, Repo.OwnerName? Repo.OwnerName: UserAuth.User.UserName, Repo.RepoName);
 }

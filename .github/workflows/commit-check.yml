@@ -1,0 +1,127 @@
+name: Commit Check
+
+# Validates commit messages against docs/COMMIT_CONVENTION.md
+# (Conventional Commits) using commitlint.
+#
+# Design rule: only commits INTRODUCED BY THE CURRENT EVENT are linted.
+# Historical commits must never turn this workflow red.
+#   - push:            github.event.before .. github.sha
+#     (falls back to the webhook "commits" list, then to the pushed tip
+#      alone, when `before` is all-zero / missing / not an ancestor, i.e.
+#      new branch or force push)
+#   - pull_request:    on synchronize, github.event.before ..
+#                      pull_request.head.sha — only the commits the latest
+#                      push added to the PR. opened/reopened lint nothing:
+#                      every pushed commit was already linted by the push
+#                      run above, and linting the full PR list would fail
+#                      pre-convention commits.
+#   - workflow_dispatch: no push delta exists — informational no-op.
+# Merge commits are always skipped (commitlint also auto-ignores them).
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  commitlint:
+    name: commitlint (new commits only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Branch deletion pushes carry an all-zero `after`; nothing to check.
+    if: github.event_name != 'push' || github.event.deleted != true
+
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install commitlint
+        run: |
+          npm install --no-save --no-audit --no-fund --no-package-lock \
+            @commitlint/cli @commitlint/config-conventional
+
+      - name: Collect commits introduced by this event
+        id: collect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE:     ${{ github.event.before }}
+          AFTER:      ${{ github.sha }}
+          PR_HEAD:    ${{ github.event.pull_request.head.sha }}
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          set -euo pipefail
+          : > commitlint-shas.txt
+
+          # A SHA is usable when it is well-formed, not all-zero, and the
+          # object actually exists in the fetched history.
+          real_commit() {
+            [[ "${1:-}" =~ ^[0-9a-f]{40,64}$ ]] \
+              && [[ ! "${1:-}" =~ ^0+$ ]] \
+              && git cat-file -e "${1}^{commit}" 2>/dev/null
+          }
+
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            if real_commit "$BEFORE" && real_commit "$AFTER" \
+               && git merge-base --is-ancestor "$BEFORE" "$AFTER" 2>/dev/null; then
+              # Regular push: exactly the commits this push added.
+              git rev-list --no-merges "$BEFORE..$AFTER" >> commitlint-shas.txt
+            else
+              # New branch (all-zero before) or force push (before is not an
+              # ancestor): use the per-push commit list from the webhook
+              # payload; last resort, lint the pushed tip only.
+              jq -r '.commits[]?.sha // empty' "$EVENT_PATH" \
+                >> commitlint-shas.txt || true
+              if [[ ! -s commitlint-shas.txt ]] && real_commit "$AFTER"; then
+                echo "$AFTER" >> commitlint-shas.txt
+              fi
+            fi
+          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
+            if real_commit "$BEFORE" && real_commit "$PR_HEAD" \
+               && git merge-base --is-ancestor "$BEFORE" "$PR_HEAD" 2>/dev/null; then
+              # synchronize: only what the latest push added to the PR head.
+              git rev-list --no-merges "$BEFORE..$PR_HEAD" >> commitlint-shas.txt
+            else
+              # opened / reopened (or unusable delta): the push workflow
+              # already linted every pushed commit; checking the whole PR
+              # list here would fail pre-convention commits, so skip.
+              echo "No new commit delta for this PR event; nothing to lint."
+            fi
+          else
+            # workflow_dispatch: no push delta exists — informational run.
+            echo "Manual run: no commit delta to lint."
+          fi
+
+          sort -u commitlint-shas.txt -o commitlint-shas.txt
+          count=$(grep -c . commitlint-shas.txt || true)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "Will lint ${count} commit(s)."
+
+      - name: Lint new commit messages
+        if: steps.collect.outputs.count != '0'
+        run: |
+          set -euo pipefail
+          rc=0
+          while read -r sha; do
+            [[ -z "$sha" ]] && continue
+            # Defensive: never lint merge commits.
+            if [[ "$(git rev-list --parents -n 1 "$sha" | wc -w)" -gt 2 ]]; then
+              echo "Skipping merge commit $sha"
+              continue
+            fi
+            echo "::group::$sha $(git log -1 --format=%s "$sha")"
+            git log -1 --format=%B "$sha" \
+              | npx --no-install commitlint --config commitlint.config.js \
+              || rc=1
+            echo "::endgroup::"
+          done < commitlint-shas.txt
+          if [[ "$rc" -ne 0 ]]; then
+            echo "::error::Commit message check failed. See docs/COMMIT_CONVENTION.md"
+          fi
+          exit "$rc"
