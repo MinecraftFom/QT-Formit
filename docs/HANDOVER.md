@@ -14,7 +14,7 @@
 
 - `master`：共同维护阶段的全部改动已合并（2026-12-06，CI / Code Review / Docs Review / Commit Check 全绿）；`app-core-flow` 分支已删除，后续直接在 `master` 开发
 - 已落地：6 个 bug 修复、token 登录、仓库列表、协作者管理（owner 感知）、Qt 登录/主窗口、登录态持久化、提交规范工具链、六条工作流、中文文档
-- 云端：CI / Code Review / Docs Review / Commit Check 全绿；**APK Build 仍在打通中**（已能实际产出 universal 与 arm64-v8a 两个 APK，残余问题与计划见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)）；`v0.0.1-beta` 待 APK 全绿后发布
+- 云端：六条工作流全绿；**`v0.0.1-beta` 已发布**（2026-12-06，预发行版：Linux 包 + 通用/分架构 APK 共 6 个附件），APK 多架构流水线的完整问题清单见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)（已关闭）
 
 ## 3. 架构说明
 
@@ -83,7 +83,7 @@
 
 ## 6. 建议的下一步
 
-1. 按 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1) 收尾 APK 流水线（Libpsl / ext19 平台 / 执行位等已修，剩最后验证），全绿后打 `v0.0.1-beta` 标签发预发行版（Linux 包 + 通用/分架构 APK）
+1. ~~收尾 APK 流水线并发首版~~ 已完成：`v0.0.1-beta` 已发布。下一个版本从 `v0.0.2-beta` 顺延
 2. 处理 OAuth 凭据（找原作者或自建 App），把浏览器登录打通
 3. Android TLS：随包分发 CA 证书并设 `CURLOPT_CAINFO`
 4. 仓库列表分页 + 仓库操作扩展（改描述、可见性、删除，scope 已含 `delete_repo`）

@@ -2,9 +2,9 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
-## [Unreleased] - 2026-12-05 ~ 12-06
+## [v0.0.1-beta] - 2026-12-06（已发布）
 
-共同维护阶段（成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 协作开发）的第一批改动，已合并至 `master`（2026-12-06）。
+共同维护阶段（成员 [@zzy89216-gif](https://github.com/zzy89216-gif) 协作开发）的第一批改动，已合并至 `master` 并随本版本发布：[Release 页面](https://github.com/MinecraftFom/QT-Formit/releases/tag/v0.0.1-beta)（预发行版，含 Linux 包 + 通用/分架构 APK 共 6 个附件）。
 
 ### Added
 
@@ -21,7 +21,7 @@
 
 ### 发行版状态
 
-- `v0.0.1-beta` **未发布**：多架构 APK 流水线已打通交叉编译全链并实际产出 universal 与 arm64-v8a 两个 APK，剩余验证项见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)
+- `v0.0.1-beta` 已于 2026-12-06 发布（预发行版）；APK 多架构流水线全绿，问题清单见 [#1](https://github.com/MinecraftFom/QT-Formit/issues/1)（已关闭）
 
 ### Changed
 

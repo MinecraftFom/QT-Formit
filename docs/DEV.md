@@ -1,10 +1,12 @@
 # Formit Developer Booklet
 
 ## Todo
+
 * Add gui ([Detailed docs](dev/GUI.md))
 * Add project management (set a project manager that contains all the project in the todo list and can directly create and launch ide for the user)
 
 ## Coding Standards
+
 * Every single method should be named capitalized
 * Every single constant / variable should be named capitalized
 * Always add a __cplusplus check before every function declared in a header file
@@ -16,6 +18,7 @@
 * Only do modification and file addition, file deletion is strictly banned. If you have to do so, contact Fom477
 
 ## Copyright
+
 * We don't accept any kind of commercial modification
 * We don't expect to see any kind of usage without names on it
 * We would like to see all our contributors' names the projects using this project
