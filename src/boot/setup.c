@@ -1,15 +1,14 @@
 // Code written by Fom477
 // Copyright Fom477 2026
 
+#include <errno.h>
 #include <fcntl.h>
+#include <sys/stat.h>
 
 #include <boot.h>
 #include <config.h>
-#include <errno.h>
 #include <formit.h>
-#include <unistd.h>
 #include <storage/storage.h>
-#include <sys/stat.h>
 
 // Preconfiguration
 static int Preconfiguration$SetupConfigs(FormitInstance *, StagerInstance *, Stage *, Step *)

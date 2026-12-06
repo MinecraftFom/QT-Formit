@@ -6,12 +6,10 @@
 #include <QApplication>
 
 #include <constant.h>
+#include <boot.h>
+#include <formit.h>
 #include <git/auth.h>
-
-#include "boot.h"
-#include "gui/load.h"
-#include "gui/login_window.h"
-#include "gui/main_window.h"
+#include <gui/load.h>
 
 int main(int argc, char *argv[])
 {
