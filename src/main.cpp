@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
     FormitInstance Formit(
         APPLICATION,
         VERSION,
-        CreateAppearanceData(1920, 1080, 16, "#ff0000", "#ff0000", "#ffffff", "#ffffff", "#ff0f00", "#ff0f00"), // Will be loaded after the first stage, defaulted to default
+        CreateAppearanceData(1920, 1080, 16, "#ff0000", "#ff0000", "#ffff00", "#ffff00", "#ffffff", "#ffffff"), // Will be loaded after the first stage, defaulted to default
         ClientInfo,
         static_cast<GitUserAuth *>(malloc(sizeof(GitUserAuth))), // Will be filled after the git config load stage, if still null, then leave blank
         Stager,
@@ -36,4 +36,8 @@ int main(int argc, char *argv[])
     );
 
     QApplication App(argc, argv);
+    Formit::Gui::Load::FormitSplashScreen Splash(&Formit);
+    Splash.show();
+    Splash.StartLoadInBackground();
+    return QApplication::exec();
 }
