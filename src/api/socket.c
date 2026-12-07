@@ -8,7 +8,7 @@
 #include <curl/curl.h>
 
 #include <git/sock.h>
-#include <socket/socket.h>
+#include <../../includes/api/socket.h>
 
 char *PerformHttp(const char *Url, struct curl_slist *Header)
 {

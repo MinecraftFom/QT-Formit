@@ -16,7 +16,7 @@
 #include <git.h>
 #include <git/auth.h>
 #include <git/sock.h>
-#include <socket/socket.h>
+#include <../../includes/api/socket.h>
 
 #if !BUILD_CHECK(GIT_SOCK)
 #   error PreprocessError: Modules not found

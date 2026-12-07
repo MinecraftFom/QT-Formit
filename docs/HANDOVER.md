@@ -26,8 +26,8 @@
 | 仓库 | `src/git/git_repo.c` | 建仓库（POST `/user/repos`）、列出可访问仓库（`GET /user/repos`） |
 | 协作者 | `src/git/git_collaborator.c` | 邀请 / 列出协作者，owner 感知（`*On` 系列函数） |
 | 网络 | `src/api/socket.c` | `PerformHttp` / `PerformCurl` / `StartBrowser`（fork + xdg-open） |
-| 存储 | `src/api/storage.c`、`src/serialize/git.c`、`src/api/appdata.c` | 基于 fd 的 JSON 键值存储；登录态读写已接线（`$HOME/.formit`，目录 fd 由 `OpenAppDataDir` 提供） |
-| 日志 | `src/logging/logging.c` | ANSI 彩色 Logger（未广泛使用） |
+| 存储 | `src/api/storage.c`、`../src/storage`、`src/api/appdata.c` | 基于 fd 的 JSON 键值存储；登录态读写已接线（`$HOME/.formit`，目录 fd 由 `OpenAppDataDir` 提供） |
+| 日志 | `../src/api/logging.c` | ANSI 彩色 Logger（未广泛使用） |
 | 舞台 | `src/boot/stager.c` | 分阶段启动向导框架，`StageWork` / `StepWork` 是 TODO 空壳 |
 | 界面 | `src/gui/` | 成员 @zzy89216-gif 新增的 Qt Widgets 界面（`Formit::QtUi` 命名空间） |
 

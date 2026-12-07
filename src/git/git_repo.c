@@ -11,7 +11,7 @@
 #include <git/sock.h>
 #include <json_object.h>
 #include <json_tokener.h>
-#include <socket/socket.h>
+#include <../../includes/api/socket.h>
 
 #if !BUILD_CHECK(GIT_REPO)
 #   error PreprocessError: Modules not found

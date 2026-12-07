@@ -8,7 +8,7 @@
 #include <boot.h>
 #include <config.h>
 #include <formit.h>
-#include <storage/storage.h>
+#include <../../includes/storage.h>
 
 // Preconfiguration
 static int Preconfiguration$SetupConfigs(FormitInstance *, StagerInstance *, Stage *, Step *)

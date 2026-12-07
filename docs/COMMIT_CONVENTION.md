@@ -45,7 +45,7 @@ scope 对应仓库模块（小写）：
 | `gui` | Qt 界面 | `src/gui/` |
 | `api` | 网络与 socket 层 | `src/api/` |
 | `storage` | fd 键值存储 + 应用数据 | `src/api/storage.c`、`appdata.c` |
-| `serialize` | JSON 序列化 | `src/serialize/` |
+| `serialize` | JSON 序列化 | `../src/storage` |
 | `boot` | 分阶段启动向导 | `src/boot/` |
 | `logging` | 日志 | `src/logging/` |
 | `ci` | GitHub Actions 工作流 | `.github/` |

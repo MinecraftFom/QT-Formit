@@ -61,7 +61,7 @@ module.exports = {
                 'git',       // GitHub API: auth, repo, collaborator (src/git)
                 'gui',       // Qt interface (src/gui)
                 'logging',   // logging module (src/logging)
-                'serialize', // JSON (de)serialization (src/serialize)
+                'storage', // JSON (de)serialization (src/storage)
                 'storage',   // fd-based storage + app data (src/api)
             ],
         ],

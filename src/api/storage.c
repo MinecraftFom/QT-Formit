@@ -10,7 +10,7 @@
 #include <json-c/json_util.h>
 #include <sys/stat.h>
 
-#include <storage/storage.h>
+#include <../../includes/storage.h>
 
 #include <stddef.h> // Standard NULL: the old "#define NULL nullptr" hack
                     // breaks on the NDK's clang, where nullptr is not a
