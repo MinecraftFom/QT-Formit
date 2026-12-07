@@ -19,6 +19,9 @@ static int Preconfiguration$SetupConfigs(FormitInstance *, StagerInstance *, Sta
 
 static int Preconfiguration$CreateDirectories(FormitInstance *, StagerInstance *, Stage *, Step *)
 {
+    if (mkdir("./assets", 0755) == -1 && errno != EEXIST)
+        return -1;
+
     if (mkdir("./avatars", 0755) == -1 && errno != EEXIST)
         return -1;
 
@@ -39,6 +42,9 @@ static int Preconfiguration$CreateDirectories(FormitInstance *, StagerInstance *
 
 static int Preconfiguration$SetupDirectories(FormitInstance *Application, StagerInstance *, Stage *, Step *)
 {
+    // Assets
+    Application->Storage->AssetsFd = open("./assetes", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+
     // Avatar
     Application->Storage->AvatarFD = open("./avatars", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 
