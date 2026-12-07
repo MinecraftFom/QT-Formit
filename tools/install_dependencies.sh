@@ -6,3 +6,8 @@ sudo apt install -y \
   libcurl4-openssl-dev \
   libjson-c-dev \
   qt6-*-dev
+
+cd ../includes/third_party_includes
+curl -sSL https://raw.githubusercontent.com/nothings/stb/master/stb_image.h -o stb_image.h
+
+echo Setup finished
