@@ -7,10 +7,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <api/socket.h>
 #include <build_check.h>
 #include <git.h>
 #include <git/co.h>
-#include <api/socket.h>
 
 #if !BUILD_CHECK(GIT_COLLABORATOR)
 #error PreprocessorError: Module not found

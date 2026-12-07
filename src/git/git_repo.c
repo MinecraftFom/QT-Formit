@@ -1,16 +1,16 @@
 // Code written by Fom477
 // Copyright Fom477 2026
 
-#include <stdlib.h>
-
-#include <build_check.h>
 #include <curl/curl.h>
-#include <git.h>
-#include <string.h>
-#include <git/repo.h>
 #include <json_object.h>
 #include <json_tokener.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include <api/socket.h>
+#include <build_check.h>
+#include <git.h>
+#include <git/repo.h>
 
 #if !BUILD_CHECK(GIT_REPO)
 #   error PreprocessError: Modules not found

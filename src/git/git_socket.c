@@ -12,11 +12,11 @@
 #include <unistd.h>
 #include <sys/socket.h>
 
+#include <api/socket.h>
 #include <build_check.h>
 #include <git.h>
 #include <git/auth.h>
 #include <git/sock.h>
-#include <api/socket.h>
 
 #if !BUILD_CHECK(GIT_SOCK)
 #   error PreprocessError: Modules not found

@@ -15,6 +15,9 @@
 #include <stddef.h> // Standard NULL: the old "#define NULL nullptr" hack
                     // breaks on the NDK's clang, where nullptr is not a
                     // keyword in C mode
+                    // COMMENT: In c23 standard, nullptr had actually become
+                    // a keyword in C mode, but for capability issues, we
+                    // still attend to use stddef.h (clangd crying)
 
 #define START_READING(DEFAULT, TYPE) \
     TYPE Result = DEFAULT; \
