@@ -8,10 +8,9 @@
 #include <git.h>
 #include <string.h>
 #include <git/repo.h>
-#include <git/sock.h>
 #include <json_object.h>
 #include <json_tokener.h>
-#include <../../includes/api/socket.h>
+#include <api/socket.h>
 
 #if !BUILD_CHECK(GIT_REPO)
 #   error PreprocessError: Modules not found

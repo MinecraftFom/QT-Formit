@@ -3,7 +3,7 @@
 
 #include <time.h>
 
-#include <../../includes/api/time.h>
+#include <api/time.h>
 
 long long GetCurrentMillis()
 {
