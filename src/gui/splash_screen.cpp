@@ -9,7 +9,28 @@
 
 Formit::Gui::Load::FormitSplashScreen::FormitSplashScreen(FormitInstance *Application) : ApplicationInstance(Application)
 {
-    setWindowTitle(static_cast<QString>(Application->InstanceName) + " (v" + Application->Version + ") Splash");
+    this->Context = new LoadingBarContext(static_cast<QString>(Application->InstanceName) + " (v" + Application->Version + ") Splash", QList<LoadingBarObject *>());
+    this->Context->Bar.append(new LoadingBarObject(
+        "",
+        0,
+        0,
+        0,
+        this->ApplicationInstance->AppearanceSettings->LoadingScreen->StageFontColorHex,
+        this->ApplicationInstance->AppearanceSettings->LoadingScreen->StageBarColorHex,
+        this->ApplicationInstance->AppearanceSettings->LoadingScreen->StageBarBgColorHex
+        ));
+
+    this->Context->Bar.append(new LoadingBarObject(
+        "",
+        0,
+        0,
+        1,
+        this->ApplicationInstance->AppearanceSettings->LoadingScreen->StepFontColorHex,
+        this->ApplicationInstance->AppearanceSettings->LoadingScreen->StepBarColorHex,
+        this->ApplicationInstance->AppearanceSettings->LoadingScreen->StepBarBgColorHex
+        ));
+
+    setWindowTitle(this->Context->WinTitle);
     setMinimumSize(420, 260); // Min 420 * 260
 }
 
@@ -20,16 +41,20 @@ void Formit::Gui::Load::FormitSplashScreen::paintEvent(QPaintEvent *Event)
     auto Painter = QPainter(this);
     if (this->ApplicationInstance->Stager->StageCount <= 0)
     {
-        this->UpdateStageStatus(Painter, 0, 10, "Error");
-        this->UpdateStepStatus(Painter, 0, 0, 10, "None");
+        this->UpdateStatusBar(0, 0, 10, "Error");
+        this->UpdateStatusBar(1, 0, 10, "Idle");
+        this->RenderStatusBar(0, Painter);
+        this->RenderStatusBar(1, Painter);
+        Log(this->ApplicationInstance->Logger, ERROR, "Invalid stage count");
         return;
     }
 
     const int StageIndex = this->ApplicationInstance->Stager->CurrentStageIndex, StepIndex = this->ApplicationInstance->Stager->CurrentStepIndex;
     if (this->ApplicationInstance->Stager->Stages[StageIndex]->StepCount <= 0)
     {
-        this->UpdateStageStatus(Painter, 0, 10, "Idle");
-        this->UpdateStepStatus(Painter, 0, 0, 10, "Error");
+        this->UpdateStatusBar(1, 0, 10, "Error");
+        this->RenderStatusBar(1, Painter);
+        Log(this->ApplicationInstance->Logger, ERROR, "Invalid step count");
         return;
     }
 
@@ -41,9 +66,12 @@ void Formit::Gui::Load::FormitSplashScreen::paintEvent(QPaintEvent *Event)
     Font.setPointSize(this->ApplicationInstance->AppearanceSettings->FontSize);
     Painter.setFont(Font);
 
-    this->UpdateStageStatus(Painter, StageIndex, StageCount, VStageName);
-    this->UpdateStepStatus(Painter, StageIndex, StepIndex, StepCount, VStepName);
-    this->setWindowTitle(static_cast<QString>(this->ApplicationInstance->InstanceName) + " (v" + this->ApplicationInstance->Version + ") [" + VStageName + " / " + VStepName+ "]");
+    this->UpdateStatusBar(0, StageIndex, StageCount, VStageName);
+    this->UpdateStatusBar(1, StepIndex, StepCount, VStepName);
+    this->RenderStatusBar(0, Painter);
+    this->RenderStatusBar(1, Painter);
+    this->Context->WinTitle = QString("%1 (v%2) + [%3 / %4]").arg(this->ApplicationInstance->InstanceName, this->ApplicationInstance->Version, VStageName, VStepName);
+    this->setWindowTitle(this->Context->WinTitle);
 }
 
 void Formit::Gui::Load::FormitSplashScreen::Load()
@@ -51,81 +79,67 @@ void Formit::Gui::Load::FormitSplashScreen::Load()
     StagerInstance *Stager = this->ApplicationInstance->Stager;
     const int StageCount = Stager->StageCount;
 
+    Log(this->ApplicationInstance->Logger, INFO, QString("Running bootstrap, total %1 stage(s).").arg(StageCount).toUtf8());
     for (int StageIndex = 0; StageIndex < StageCount; StageIndex++) // Stage Index
     {
         Stager->CurrentStepIndex = 0;
         Stager->CurrentStageIndex = StageIndex;
+        Log(this->ApplicationInstance->Logger, INFO, QString("Running stage '%1'[%2], total %3 step(s).").arg(Stager->Stages[StageIndex]->DisplayName).arg(StageIndex + 1).arg(Stager->Stages[StageIndex]->StepCount).toUtf8());
         const int StepCount = Stager->Stages[StageIndex]->StepCount;
 
+        SwitchPrefix(this->ApplicationInstance->Logger, Stager->Stages[StageIndex]->DisplayName);
         for (int StepIndex = 0; StepIndex < StepCount; StepIndex++)
         {
-            Stager->Stages[StageIndex]->Steps[StepIndex]->DoStep(this->ApplicationInstance, Stager, Stager->Stages[StageIndex], Stager->Stages[StageIndex]->Steps[StepIndex]);
+            Log(this->ApplicationInstance->Logger, INFO, QString("Running step '%1'[%2] (%3 / %4).").arg(Stager->Stages[StageIndex]->Steps[StepIndex]->DisplayName).arg(StageIndex + 1).arg(StepIndex + 1).arg(StepCount).toUtf8());
             Stager->CurrentStepIndex = StepIndex;
+            Stager->Stages[StageIndex]->Steps[StepIndex]->DoStep(this->ApplicationInstance, Stager, Stager->Stages[StageIndex], Stager->Stages[StageIndex]->Steps[StepIndex]);
 
             QMetaObject::invokeMethod(this, [this]() { this->update(); }, Qt::QueuedConnection);
+            Log(this->ApplicationInstance->Logger, INFO, QString("Finished step '%1'[%2] (%3 / %4).").arg(Stager->Stages[StageIndex]->Steps[StepIndex]->DisplayName).arg(StageIndex + 1).arg(StepIndex + 1).arg(StepCount).toUtf8());
         }
 
-        usleep(100000);
+        Log(this->ApplicationInstance->Logger, INFO, QString("Finished stage '%1'[%2].").arg(Stager->Stages[StageIndex]->DisplayName).arg(StageIndex + 1).toUtf8());
     }
 
+    RemovePrefix(this->ApplicationInstance->Logger);
+    Log(this->ApplicationInstance->Logger, INFO, "Finished bootstrap.");
     sleep(1);
     this->close();
 }
 
-// Located at x 1/2, y 3/4
-void Formit::Gui::Load::FormitSplashScreen::UpdateStageStatus(QPainter &Painter, const int StageIndex, const int StageCount, const char *StageName) const
+void Formit::Gui::Load::FormitSplashScreen::RenderStatusBar(const int BarId, QPainter &Painter) const
 {
-    const int Width = this->width(), Height = this->height(), FontSize = Painter.font().pointSize();
+    Log(this->ApplicationInstance->Logger, INFO, QString("Rendering bar %1.").arg(BarId).toUtf8());
 
-    if (StageCount <= 0)
-        return;
+    const LoadingBarObject *Bar = this->Context->Bar[BarId];
 
-    QString ProgressionBarText = StageName;
-    ProgressionBarText = ProgressionBarText.append(" (").append(QString::number(StageIndex + 1)).append(" / ").append(QString::number(StageCount)).append(")");
+    const int Width = this->width(), Height = this->height();
+    const int CurrentIndex = Bar->CurrentIndex, MaxIndex = Bar->MaxIndex;
 
-    const int TextLength = static_cast<int>(ProgressionBarText.length()), TextDisplayLength = TextLength * FontSize;
-    // const int CentralX = Width / 2 - TextDisplayLength / 2, CentralY = Height * 13 / 16; // First comes the multiplication in prevention of the accuracy loss
-    const int SizeWidth = Width * 4 / 5, SizeHeight = Height * 3 / 40, StageSizeWidth = SizeWidth * (StageIndex + 1) / StageCount, LeftX = Width / 10, TopY = Height * 31 / 40; // Some calculations
+    const int X = (Width - GET_COORDS(Width, LOADING_BAR_WIDTH)) / 2, Y = GET_COORDS(Height, LOADING_BAR_GRID_Y) + GET_COORDS(Height, (LOADING_BAR_HEIGHT + LOADING_BAR_SPACE) * Bar->Sequence);
 
-    // Update stage bar background
-    Painter.fillRect(LeftX, TopY, SizeWidth, SizeHeight, QColor(this->ApplicationInstance->AppearanceSettings->LoadingScreen->StageBarBgColorHex));
+    const QString ProgressText= Bar->CurrentText;
+    const QString ProgressionText = QString::number(Bar->CurrentIndex + 1) + " / " + QString::number(Bar->MaxIndex);
 
-    // Update stage bar
-    Painter.fillRect(LeftX, TopY, StageSizeWidth, SizeHeight, QColor(this->ApplicationInstance->AppearanceSettings->LoadingScreen->StageBarColorHex));
+    const QString Text = ProgressText + "(" + ProgressionText + ")";
+    const int SizeWidth = GET_COORDS(Width, LOADING_BAR_WIDTH), SizeHeight = GET_COORDS(Height, LOADING_BAR_HEIGHT);
+    const int XSilhouette = GET_COORDS(Width, LOADING_BAR_SILHOUETTE), YSilhouette = GET_COORDS(Height, LOADING_BAR_SILHOUETTE);
 
-    // Update stage description text
-    Painter.setPen(QColor(this->ApplicationInstance->AppearanceSettings->LoadingScreen->StageFontColorHex));
-    Painter.drawText(LeftX, TopY, SizeWidth, SizeHeight, Qt::AlignCenter, ProgressionBarText);
-
-    // Back to the beginning -- r906
+    Painter.fillRect(X, Y, SizeWidth, SizeHeight, Bar->FrontColor); // Added a silhouette
+    Painter.fillRect(X + XSilhouette, Y + YSilhouette, SizeWidth - XSilhouette * 2, SizeHeight - YSilhouette * 2, Bar->BackColor);
+    Painter.fillRect(X + XSilhouette, Y + YSilhouette, SizeWidth * (CurrentIndex + 1) / MaxIndex - XSilhouette * 2, SizeHeight - YSilhouette * 2, Bar->FrontColor); // I know the arithmetic operations here are useless, but why not?
+    Painter.setPen(Bar->FontColor);
+    Painter.drawText(X, Y, SizeWidth, SizeHeight, Qt::AlignmentFlag::AlignCenter, Text);
+    // Painter.drawText(X, Y, SizeWidth * (CurrentIndex + 1) / MaxIndex, SizeHeight, Qt::AlignmentFlag::AlignCenter, Text); // Deprecated
     Painter.setPen(QColor(255, 255, 255));
 }
 
-void Formit::Gui::Load::FormitSplashScreen::UpdateStepStatus(QPainter &Painter, const int StageIndex, const int StepIndex, const int StepCount, const char *StepName) const
+void Formit::Gui::Load::FormitSplashScreen::UpdateStatusBar(const int BarId, const int CurrentIndex, const int MaxIndex, const QString &Text) const
 {
-    const int Width = this->width(), Height = this->height(), FontSize = Painter.font().pointSize();
-    if (StepCount <= 0)
-        return;
-
-    QString ProgressionBarText = StepName;
-    ProgressionBarText = ProgressionBarText.append(" (").append(QString::number(StepIndex + 1)).append(" / ").append(QString::number(StepCount)).append(")");
-
-    const int TextLength = static_cast<int>(ProgressionBarText.length()), TextDisplayLength = TextLength * FontSize;
-    // const int CentralX = Width / 2 - TextDisplayLength / 2, CentralY = Height * 15 / 16; // First comes the multiplication in prevention of the accuracy loss
-    const int SizeWidth = Width * 4 / 5, SizeHeight = Height * 3 / 40, StepSizeWidth = SizeWidth * (StepIndex + 1) / StepCount, LeftX = Width / 10, TopY = Height * 9 / 10; // Some calculations
-
-    // Update stage bar background
-    Painter.fillRect(LeftX, TopY, SizeWidth, SizeHeight, QColor(this->ApplicationInstance->AppearanceSettings->LoadingScreen->StepBarBgColorHex));
-
-    // Update stage bar
-    Painter.fillRect(LeftX, TopY, StepSizeWidth, SizeHeight, QColor(this->ApplicationInstance->AppearanceSettings->LoadingScreen->StepBarColorHex));
-
-    // Update stage description text
-    Painter.setPen(QColor(this->ApplicationInstance->AppearanceSettings->LoadingScreen->StepFontColorHex));
-    Painter.drawText(LeftX, TopY, SizeWidth, SizeHeight, Qt::AlignCenter, ProgressionBarText);
-
-    // Back to the beginning -- r906
-    Painter.setPen(QColor(255, 255, 255));
+    LoadingBarObject *Bar = this->Context->Bar[BarId];
+    Bar->CurrentIndex = CurrentIndex;
+    Bar->MaxIndex     = MaxIndex;
+    Bar->CurrentText  = Text;
 }
 
 void Formit::Gui::Load::FormitSplashScreen::StartLoadInBackground()

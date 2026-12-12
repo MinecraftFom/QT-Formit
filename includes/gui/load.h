@@ -5,11 +5,29 @@
 #define FORMIT_GUI_LOAD 1
 #include <QWidget>
 
+#include <constant.h>
 #include <formit.h>
 
 #ifndef __cplusplus
-#error This file is a cplusplus header
+#error This is a cpp header
 #endif
+
+typedef struct LoadingBarContext LoadingBarContext;
+
+struct LoadingBarObject
+{
+    QString CurrentText;
+    int     CurrentIndex, MaxIndex;
+    int     Sequence;
+
+    const char *FontColor, *FrontColor, *BackColor;
+};
+
+struct LoadingBarContext
+{
+    QString                   WinTitle;
+    QList<LoadingBarObject *> Bar;
+};
 
 namespace Formit::Gui::Load
 {
@@ -29,10 +47,10 @@ protected:
     void paintEvent(QPaintEvent *Event) override;
 
 private:
-    FormitInstance *ApplicationInstance;
+    FormitInstance    *ApplicationInstance;
+    LoadingBarContext *Context;
 
-    void UpdateStageStatus(QPainter &Painter, int StageIndex, int StageCount, const char *StageName) const;
-    void UpdateStepStatus (QPainter &Painter, int StageIndex, int StepIndex, int StepCount, const char *StepName) const;
+    void RenderStatusBar(int BarId, QPainter &Painter) const;
+    void UpdateStatusBar(int BarId, int CurrentIndex, int MaxIndex, const QString &Text) const;
 };
-
 #endif

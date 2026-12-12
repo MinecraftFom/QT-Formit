@@ -6,8 +6,9 @@
 #include <QApplication>
 
 #include <formit.h>
+#include <gui/load.h>
 
-int main(const int Argc, char *Argv[])
+int main(int Argc, char *Argv[])
 {
     // Headed check
     if (HeadedCheck(Argc, Argv))
@@ -16,10 +17,18 @@ int main(const int Argc, char *Argv[])
         return -1;
     }
 
+    QApplication Application(Argc, Argv);
+
     // Hello, nice to meet you
     FormitInstance *Formit = InitInstance();
 
+    Formit::Gui::Load::FormitSplashScreen FormitSplash(Formit);
+    FormitSplash.show();
+    FormitSplash.StartLoadInBackground();
+
+    const int Result = QApplication::exec();
+
     // Back to the beginning
     FreeFormit(Formit);
-    return 0;
+    return Result;
 }

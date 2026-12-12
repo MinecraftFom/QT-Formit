@@ -2,6 +2,7 @@
 // Copyright Fom477 2026
 
 #include <appearance.h>
+#include <constant.h>
 #include <stdlib.h>
 
 Appearance *CreateAppearanceData(const int Dw, const int Dh, const int Fs, const char *StageFCH, const char *StepFCH, const char *StageBCH, const char *StepBCH, const char *StageBBCH, const char *StepBBCH)
@@ -26,7 +27,7 @@ Appearance *CreateAppearanceData(const int Dw, const int Dh, const int Fs, const
 
 Appearance *CreateAppearanceDataDefault()
 {
-    return CreateAppearanceData(1920, 1080, 16, "#000000", "#000000", "#ff0000", "#ff0000", "#ffffff", "#ffffff");
+    return CreateAppearanceData(1920, 1080, 16, FCH, FCH, BCH, BCH, BBCH, BBCH);
 }
 
 void FreeAppearanceData(Appearance *App)
