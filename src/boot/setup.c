@@ -98,7 +98,7 @@ static int Configuration$ConfigAppearance(FormitInstance *Application, StagerIns
 // Main
 StagerInstance *InitStages()
 {
-    StagerInstance *Instance = Init();
+    StagerInstance *Instance = InitStager();
 
     // Stages
     Instance = RegisterStage(Instance, 0, "Preconfiguration");
