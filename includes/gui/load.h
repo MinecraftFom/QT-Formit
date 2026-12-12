@@ -7,6 +7,7 @@
 
 #include <constant.h>
 #include <formit.h>
+#include <gui.h>
 
 #ifndef __cplusplus
 #error This is a cpp header
@@ -34,7 +35,7 @@ namespace Formit::Gui::Load
     class FormitSplashScreen;
 }
 
-class Formit::Gui::Load::FormitSplashScreen : public QWidget
+class Formit::Gui::Load::FormitSplashScreen : public QWidget, public FormitGuiComponent
 {
     Q_OBJECT
 
@@ -47,7 +48,6 @@ protected:
     void paintEvent(QPaintEvent *Event) override;
 
 private:
-    FormitInstance    *ApplicationInstance;
     LoadingBarContext *Context;
 
     void RenderStatusBar(int BarId, QPainter &Painter) const;

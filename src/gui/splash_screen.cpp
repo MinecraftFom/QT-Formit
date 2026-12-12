@@ -7,7 +7,7 @@
 
 #include <gui/load.h>
 
-Formit::Gui::Load::FormitSplashScreen::FormitSplashScreen(FormitInstance *Application) : ApplicationInstance(Application)
+Formit::Gui::Load::FormitSplashScreen::FormitSplashScreen(FormitInstance *Application) : FormitGuiComponent(Application)
 {
     this->Context = new LoadingBarContext(static_cast<QString>(Application->InstanceName) + " (v" + Application->Version + ") Splash", QList<LoadingBarObject *>());
     this->Context->Bar.append(new LoadingBarObject(
