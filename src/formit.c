@@ -27,6 +27,7 @@ FormitInstance *InitInstance()
     Instance->Stager             = InitStages();
     Instance->Storage            = malloc(sizeof(FormitStorage)); // Left unassigned for load
 
+    Log(Instance->Logger, INFO, "Booting FOrMit.");
     return Instance;
 }
 
