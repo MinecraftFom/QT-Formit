@@ -6,8 +6,8 @@
 
 Appearance *CreateAppearanceData(const int Dw, const int Dh, const int Fs, const char *StageFCH, const char *StepFCH, const char *StageBCH, const char *StepBCH, const char *StageBBCH, const char *StepBBCH)
 {
-    Appearance *App              = (Appearance *) malloc(sizeof(Appearance));
-    AppearanceLoadingScreen *Als = (AppearanceLoadingScreen *) malloc(sizeof(AppearanceLoadingScreen));
+    Appearance *App              = malloc(sizeof(Appearance));
+    AppearanceLoadingScreen *Als = malloc(sizeof(AppearanceLoadingScreen));
 
     Als->StageFontColorHex  = StageFCH;
     Als->StepFontColorHex   = StepFCH;
@@ -22,4 +22,10 @@ Appearance *CreateAppearanceData(const int Dw, const int Dh, const int Fs, const
     App->LoadingScreen = Als;
 
     return App;
+}
+
+void FreeAppearanceData(Appearance *App)
+{
+    free(App->LoadingScreen);
+    free(App);
 }
