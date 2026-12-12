@@ -18,8 +18,7 @@ typedef struct AssetsPiece    AssetsPiece;
 enum AssetsType
 {
     COLOR,
-    IMAGE,
-    VIDEO
+    IMAGE
 };
 
 // Pathlike object
