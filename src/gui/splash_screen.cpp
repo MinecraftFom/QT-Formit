@@ -79,37 +79,37 @@ void Formit::Gui::Load::FormitSplashScreen::Load()
     StagerInstance *Stager = this->ApplicationInstance->Stager;
     const int StageCount = Stager->StageCount;
 
-    Log(this->ApplicationInstance->Logger, INFO, QString("Running bootstrap, total %1 stage(s).").arg(StageCount).toUtf8());
+    this->PrintLog(INFO, QString("Running bootstrap, total %1 stage(s).").arg(StageCount));
     for (int StageIndex = 0; StageIndex < StageCount; StageIndex++) // Stage Index
     {
         Stager->CurrentStepIndex = 0;
         Stager->CurrentStageIndex = StageIndex;
-        Log(this->ApplicationInstance->Logger, INFO, QString("Running stage '%1'[%2], total %3 step(s).").arg(Stager->Stages[StageIndex]->DisplayName).arg(StageIndex + 1).arg(Stager->Stages[StageIndex]->StepCount).toUtf8());
+        this->PrintLog(INFO, QString("Running stage '%1'[%2], total %3 step(s).").arg(Stager->Stages[StageIndex]->DisplayName).arg(StageIndex + 1).arg(Stager->Stages[StageIndex]->StepCount));
         const int StepCount = Stager->Stages[StageIndex]->StepCount;
 
         SwitchPrefix(this->ApplicationInstance->Logger, Stager->Stages[StageIndex]->DisplayName);
         for (int StepIndex = 0; StepIndex < StepCount; StepIndex++)
         {
-            Log(this->ApplicationInstance->Logger, INFO, QString("Running step '%1'[%2] (%3 / %4).").arg(Stager->Stages[StageIndex]->Steps[StepIndex]->DisplayName).arg(StageIndex + 1).arg(StepIndex + 1).arg(StepCount).toUtf8());
+            this->PrintLog(INFO, QString("Running step '%1'[%2] (%3 / %4).").arg(Stager->Stages[StageIndex]->Steps[StepIndex]->DisplayName).arg(StageIndex + 1).arg(StepIndex + 1).arg(StepCount));
             Stager->CurrentStepIndex = StepIndex;
             Stager->Stages[StageIndex]->Steps[StepIndex]->DoStep(this->ApplicationInstance, Stager, Stager->Stages[StageIndex], Stager->Stages[StageIndex]->Steps[StepIndex]);
 
             QMetaObject::invokeMethod(this, [this]() { this->update(); }, Qt::QueuedConnection);
-            Log(this->ApplicationInstance->Logger, INFO, QString("Finished step '%1'[%2] (%3 / %4).").arg(Stager->Stages[StageIndex]->Steps[StepIndex]->DisplayName).arg(StageIndex + 1).arg(StepIndex + 1).arg(StepCount).toUtf8());
+            this->PrintLog(INFO, QString("Finished step '%1'[%2] (%3 / %4).").arg(Stager->Stages[StageIndex]->Steps[StepIndex]->DisplayName).arg(StageIndex + 1).arg(StepIndex + 1).arg(StepCount));
         }
 
-        Log(this->ApplicationInstance->Logger, INFO, QString("Finished stage '%1'[%2].").arg(Stager->Stages[StageIndex]->DisplayName).arg(StageIndex + 1).toUtf8());
+        this->PrintLog(INFO, QString("Finished stage '%1'[%2].").arg(Stager->Stages[StageIndex]->DisplayName).arg(StageIndex + 1));
     }
 
     RemovePrefix(this->ApplicationInstance->Logger);
-    Log(this->ApplicationInstance->Logger, INFO, "Finished bootstrap.");
+    this->PrintLog(INFO, "Finished bootstrap.");
     sleep(1);
     this->close();
 }
 
 void Formit::Gui::Load::FormitSplashScreen::RenderStatusBar(const int BarId, QPainter &Painter) const
 {
-    Log(this->ApplicationInstance->Logger, INFO, QString("Rendering bar %1.").arg(BarId).toUtf8());
+    this->PrintLog(INFO, QString("Rendering bar %1.").arg(BarId));
 
     const LoadingBarObject *Bar = this->Context->Bar[BarId];
 

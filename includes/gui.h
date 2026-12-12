@@ -4,6 +4,12 @@
 #ifndef FORMIT_GUI
 #define FORMIT_GUI 1
 
+#ifndef __cplusplus
+#error This is a cpp header
+#endif
+
+#include <QString>
+
 #include <formit.h>
 
 namespace Formit::Gui
@@ -18,6 +24,8 @@ public:
 
 protected:
     FormitInstance *ApplicationInstance;
+
+    void PrintLog(int Level, const QString &Message) const;
 };
 
 #endif
