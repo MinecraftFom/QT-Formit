@@ -89,7 +89,7 @@ void SwitchPrefix(const LoggerCollection *Loggers, const char *Prefix)
     }
 }
 
-LoggerCollection *InitDefault(const char *Name)
+LoggerCollection *InitLoggerDefault(const char *Name)
 {
     LoggerCollection *Loggers = malloc(sizeof(LoggerCollection));
     if (!Loggers)

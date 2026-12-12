@@ -78,7 +78,7 @@ void Log         (const LoggerCollection *Loggers, int LoggerId, const char *Mes
 void RemovePrefix(const LoggerCollection *Loggers);
 void SwitchPrefix(const LoggerCollection *Loggers, const char *Prefix);
 
-LoggerCollection *InitDefault(const char *Name);
+LoggerCollection *InitLoggerDefault(const char *Name);
 
 #ifdef __cplusplus
 }
