@@ -4,6 +4,8 @@
 #ifndef FORMIT_HASH
 #define FORMIT_HASH 1
 
+#include <stddef.h>
+
 #ifdef __cplusplus
 extern "C"
 {
