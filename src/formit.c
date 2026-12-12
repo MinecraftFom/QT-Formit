@@ -28,3 +28,13 @@ FormitInstance *InitInstance()
 
     return Instance;
 }
+
+void FreeFormit(FormitInstance *Instance)
+{
+    FreeAppearanceData(Instance->AppearanceSettings);
+    free(Instance->GitUser);
+    FreeLogger(Instance->Logger);
+    FreeStager(Instance->Stager);
+    free(Instance->Storage);
+    free(Instance);
+}

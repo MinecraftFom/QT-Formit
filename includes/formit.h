@@ -38,6 +38,7 @@ extern "C"
 #endif
 int             HeadedCheck(int Argc, char *Argv[]);
 FormitInstance *InitInstance();
+void            FreeFormit(FormitInstance *Instance);
 #ifdef __cplusplus
 }
 #endif
