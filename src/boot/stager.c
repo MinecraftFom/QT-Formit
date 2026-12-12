@@ -5,7 +5,7 @@
 
 #include <stage.h>
 
-StagerInstance *Init()
+StagerInstance *InitStager()
 {
     StagerInstance *Instance = malloc(sizeof(StagerInstance));
     Instance->StageCount = 0;
