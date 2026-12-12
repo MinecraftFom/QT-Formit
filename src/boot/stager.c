@@ -5,6 +5,20 @@
 
 #include <stage.h>
 
+void FreeStager(StagerInstance *Instance)
+{
+    for (size_t StageIndex = 0; StageIndex < Instance->StageCount; StageIndex++)
+    {
+        Stage *Stage = Instance->Stages[StageIndex];
+        for (size_t StepIndex = 0; StepIndex < Stage->StepCount; StepIndex++)
+            free(Stage->Steps[StepIndex]);
+
+        free(Stage);
+    }
+
+    free(Instance);
+}
+
 StagerInstance *InitStager()
 {
     StagerInstance *Instance = malloc(sizeof(StagerInstance));
