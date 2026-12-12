@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <boot.h>
 #include <constant.h>
 #include <formit.h>
 #include <git/auth.h>
@@ -17,13 +18,13 @@ FormitInstance *InitInstance()
 {
     FormitInstance *Instance = malloc(sizeof(FormitInstance));
     Instance->InstanceName = APPLICATION;
-    Instance->Version      = APPLICATION;
+    Instance->Version      = VERSION;
 
     Instance->AppearanceSettings = CreateAppearanceDataDefault();
     Instance->ClientInfo         = GetGitClientInfo();
     Instance->GitUser            = malloc(sizeof(FormitGit)); // Left unassigned for load
     Instance->Logger             = InitLoggerDefault("Formit (Main)");
-    Instance->Stager             = InitStager();
+    Instance->Stager             = InitStages();
     Instance->Storage            = malloc(sizeof(FormitStorage)); // Left unassigned for load
 
     return Instance;
