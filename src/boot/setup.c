@@ -85,12 +85,23 @@ static int Configuration$ConfigAppearance(FormitInstance *Application, StagerIns
     Application->AppearanceSettings->DefaultWidth  = Dw <= 0? 1920: Dw;
     Application->AppearanceSettings->FontSize      = Fs <= 0? 16:   Fs;
 
-    Application->AppearanceSettings->LoadingScreen->StageFontColorHex  = StageFCH?  StageFCH  : "#ff00ff";
-    Application->AppearanceSettings->LoadingScreen->StepFontColorHex   = StepFCH?   StepFCH   : "#ff00ff";
-    Application->AppearanceSettings->LoadingScreen->StageBarColorHex   = StageBCH?  StageBCH  : "#00ffff";
-    Application->AppearanceSettings->LoadingScreen->StepBarColorHex    = StepBCH?   StepBCH   : "#00ffff";
-    Application->AppearanceSettings->LoadingScreen->StageBarBgColorHex = StageBBCH? StageBBCH : "#ffffff";
-    Application->AppearanceSettings->LoadingScreen->StepBarBgColorHex  = StepBBCH?  StepBBCH  : "#ffffff";
+    if (StageFCH)
+        Application->AppearanceSettings->LoadingScreen->StageFontColorHex = StageFCH;
+
+    if (StepFCH)
+        Application->AppearanceSettings->LoadingScreen->StepFontColorHex = StepFCH;
+
+    if (StageBCH)
+        Application->AppearanceSettings->LoadingScreen->StageBarColorHex = StageBCH;
+
+    if (StepBCH)
+        Application->AppearanceSettings->LoadingScreen->StepBarColorHex = StepBCH;
+
+    if (StageBBCH)
+        Application->AppearanceSettings->LoadingScreen->StageBarBgColorHex = StageBBCH;
+
+    if (StepBBCH)
+        Application->AppearanceSettings->LoadingScreen->StepBarBgColorHex = StepBBCH;
 
     return 0;
 }
