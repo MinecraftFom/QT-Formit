@@ -26,6 +26,8 @@ FormitInstance *InitInstance()
     Instance->Stager             = InitStager();
     Instance->Storage            = malloc(sizeof(FormitStorage)); // Left unassigned for load
 
+    Instance->AppearanceSettings->LoadingScreen = malloc(sizeof(AppearanceLoadingScreen));
+
     return Instance;
 }
 
