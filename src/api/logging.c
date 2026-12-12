@@ -9,10 +9,11 @@
 #define GENERAL "GENERAL"
 #define GUNMU   "\033[0m"
 
-void AddLogger(LoggerCollection *Loggers, const char *LevelName, int BackgroundColor, int FrontColor)
+void AddLogger(LoggerCollection *Loggers, const char *LevelName, const int BackgroundColor, const int FrontColor)
 {
-    Logger **LoggerList = Loggers->Logger;
-    Logger **NewLoggerList = realloc(LoggerList, Loggers->Size++ * sizeof(Logger *));
+    Loggers->Size++;
+    Logger **LoggerList = Loggers->Loggers;
+    Logger **NewLoggerList = realloc(LoggerList, Loggers->Size * sizeof(Logger *));
 
     if (!NewLoggerList)
     {
@@ -34,7 +35,15 @@ void AddLogger(LoggerCollection *Loggers, const char *LevelName, int BackgroundC
     Log->HasPrefix       = 0;
 
     NewLoggerList[Loggers->Size - 1] = Log;
-    Loggers->Logger = NewLoggerList;
+    Loggers->Loggers = NewLoggerList;
+}
+
+void Free(LoggerCollection *Loggers)
+{
+    for (size_t I = 0; I < Loggers->Size; I++)
+        free(Loggers->Loggers[I]);
+
+    free(Loggers);
 }
 
 void Log(const LoggerCollection *Loggers, const int LoggerId, const char *Message)
@@ -42,7 +51,7 @@ void Log(const LoggerCollection *Loggers, const int LoggerId, const char *Messag
     if (Loggers->Size <= LoggerId)
         return; // Error
 
-    const Logger *Logger = Loggers->Logger[LoggerId];
+    const Logger *Logger = Loggers->Loggers[LoggerId];
 
     int BgColorHex = Logger->BackgroundColor;
     int FtColorHex = Logger->FrontColor;
@@ -56,8 +65,8 @@ void Log(const LoggerCollection *Loggers, const int LoggerId, const char *Messag
     char Bg[64]; // Background
     char Ft[64]; // Front
 
-    snprintf(Bg, sizeof(Bg), "\033[48;2;%c;%c;%cm", BgColor.ChannelR, BgColor.ChannelG, BgColor.ChannelB);
-    snprintf(Ft, sizeof(Ft), "\033[38;2;%c;%c;%cm", FtColor.ChannelR, FtColor.ChannelG, FtColor.ChannelB);
+    snprintf(Bg, sizeof(Bg), "\033[48;2;%d;%d;%dm", BgColor.ChannelR, BgColor.ChannelG, BgColor.ChannelB);
+    snprintf(Ft, sizeof(Ft), "\033[38;2;%d;%d;%dm", FtColor.ChannelR, FtColor.ChannelG, FtColor.ChannelB);
 
     printf("%s%s[%s] [%s / %s] %s%s\n", Bg, Ft, Logger->HasPrefix? Logger->CurrentPrefix: GENERAL, Loggers->WorkerGroup, Logger->LevelName, Message, GUNMU);
 }
@@ -66,8 +75,8 @@ void RemovePrefix(const LoggerCollection *Loggers)
 {
     for (int I = 0; I < Loggers->Size; I++)
     {
-        Loggers->Logger[I]->CurrentPrefix = NULL;
-        Loggers->Logger[I]->HasPrefix     = 0;
+        Loggers->Loggers[I]->CurrentPrefix = NULL;
+        Loggers->Loggers[I]->HasPrefix     = 0;
     }
 }
 
@@ -75,7 +84,25 @@ void SwitchPrefix(const LoggerCollection *Loggers, const char *Prefix)
 {
     for (int I = 0; I < Loggers->Size; I++)
     {
-        Loggers->Logger[I]->CurrentPrefix = (char *) Prefix;
-        Loggers->Logger[I]->HasPrefix     = 1;
+        Loggers->Loggers[I]->CurrentPrefix = (char *) Prefix;
+        Loggers->Loggers[I]->HasPrefix     = 1;
     }
+}
+
+LoggerCollection *InitDefault(const char *Name)
+{
+    LoggerCollection *Loggers = malloc(sizeof(LoggerCollection));
+    if (!Loggers)
+        return NULL; // Usually this won't happen
+
+    Loggers->WorkerGroup = Name;
+    Loggers->Size        = 0;
+
+    AddLogger(Loggers, "Info ", 0x000000, 0xFFFFFF);
+    AddLogger(Loggers, "Warn ", 0xFFC000, 0xFFFFFF);
+    AddLogger(Loggers, "Error", 0xFF0000, 0xFFFFFF);
+    AddLogger(Loggers, "Fatal", 0xFF0000, 0x0000FF);
+    AddLogger(Loggers, "Crash", 0xFF00FF, 0xFFFFFF);
+    AddLogger(Loggers, "Debug", 0xFFFFFF, 0x000000);
+    return Loggers;
 }
