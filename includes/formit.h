@@ -32,4 +32,14 @@ struct FormitInstance
     FormitStorage    *Storage;
 };
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+int             HeadedCheck(int Argc, char *Argv[]);
+FormitInstance *InitInstance();
+#ifdef __cplusplus
+}
+#endif
+
 #endif
