@@ -5,37 +5,21 @@
 #include <cstring>
 #include <QApplication>
 
-#include <constant.h>
-#include <boot.h>
 #include <formit.h>
-#include <git/auth.h>
-#include <gui/load.h>
 
-int main(int argc, char *argv[])
+int main(const int Argc, char *Argv[])
 {
     // Headed check
-    if (argc > 1 && strcmp(argv[1], "--smoke") == 0)
+    if (HeadedCheck(Argc, Argv))
     {
         printf("Headless detected, stopping program\n");
         return -1;
     }
 
-    const GitClientInfo ClientInfo = GetGitClientInfo();
-    StagerInstance *Stager = InitStages();
+    // Hello, nice to meet you
+    FormitInstance *Formit = InitInstance();
 
-    FormitInstance Formit(
-        APPLICATION,
-        VERSION,
-        CreateAppearanceData(1920, 1080, 16, "#ff00ff", "#ff00ff", "#00ffff", "#00ffff", "#ffffff", "#ffffff"), // Will be loaded after the first stage, defaulted to default
-        ClientInfo,
-        static_cast<GitUserAuth *>(malloc(sizeof(GitUserAuth))), // Will be filled after the git config load stage, if still null, then leave blank
-        Stager,
-        static_cast<FormitData *>(malloc(sizeof(FormitData))) // Will be filled after the load
-    );
-
-    QApplication App(argc, argv);
-    Formit::Gui::Load::FormitSplashScreen Splash(&Formit);
-    Splash.show();
-    Splash.StartLoadInBackground();
-    return QApplication::exec();
+    // Back to the beginning
+    FreeFormit(Formit);
+    return 0;
 }
