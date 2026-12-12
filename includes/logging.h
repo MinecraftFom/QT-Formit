@@ -24,8 +24,8 @@ struct LoggerCollection
 {
     const char *WorkerGroup;
 
-    int     Size;
-    Logger *Logger[];
+    int      Size;
+    Logger **Logger;
 };
 
 // Memory layout based
@@ -43,6 +43,7 @@ volatile struct __RGB
 #error What in hell is going on
 #endif
 
+void AddLogger   (LoggerCollection *Loggers, const char *LevelName, int BackgroundColor, int FrontColor);
 void Log         (const LoggerCollection *Loggers, int LoggerId, const char *Message);
 void RemovePrefix(const LoggerCollection *Loggers);
 void SwitchPrefix(const LoggerCollection *Loggers, const char *Prefix);

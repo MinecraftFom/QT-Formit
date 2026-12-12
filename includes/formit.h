@@ -23,20 +23,29 @@
 #include <appearance.h>
 #include <data.h>
 #include <git.h>
+#include <logging.h>
 #include <stage.h>
 
-typedef struct FormitInstance FormitInstance;
+typedef struct FormitInstance FormitInstance; // Added keyword 'struct' for c capability
+
+typedef Appearance       FormitAppearance;
+typedef GitClientInfo    FormitClient;
+typedef GitUserAuth      FormitGit;
+typedef LoggerCollection FormitLogger;
+typedef StagerInstance   FormitStager;
+typedef FormitData       FormitStorage;
 
 struct FormitInstance
 {
-    const char     *InstanceName;
-    const char     *Version;
+    const char       *InstanceName;
+    const char       *Version;
 
-    Appearance     *AppearanceSettings;
-    GitClientInfo   ClientInfo;
-    GitUserAuth    *GitUser;
-    StagerInstance *Stager;
-    FormitData     *Storage;
+    FormitAppearance *AppearanceSettings;
+    FormitClient      ClientInfo;
+    FormitGit        *GitUser;
+    FormitLogger     *Logger;
+    FormitStager     *Stager;
+    FormitStorage    *Storage;
 };
 
 #endif

@@ -4,9 +4,38 @@
 #include <logging.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #define GENERAL "GENERAL"
 #define GUNMU   "\033[0m"
+
+void AddLogger(LoggerCollection *Loggers, const char *LevelName, int BackgroundColor, int FrontColor)
+{
+    Logger **LoggerList = Loggers->Logger;
+    Logger **NewLoggerList = realloc(LoggerList, Loggers->Size++ * sizeof(Logger *));
+
+    if (!NewLoggerList)
+    {
+        Loggers->Size--;
+        return; // The most severe error ever caught
+    }
+
+    Logger *Log = malloc(sizeof(Logger));
+    if (!Log)
+    {
+        Loggers->Size--;
+        return;
+    }
+
+    Log->LevelName       = LevelName;
+    Log->BackgroundColor = BackgroundColor;
+    Log->FrontColor      = FrontColor;
+    Log->CurrentPrefix   = NULL;
+    Log->HasPrefix       = 0;
+
+    NewLoggerList[Loggers->Size - 1] = Log;
+    Loggers->Logger = NewLoggerList;
+}
 
 void Log(const LoggerCollection *Loggers, const int LoggerId, const char *Message)
 {
