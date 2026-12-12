@@ -43,6 +43,7 @@ void FreeLogger(LoggerCollection *Loggers)
     for (size_t I = 0; I < Loggers->Size; I++)
         free(Loggers->Loggers[I]);
 
+    free(Loggers->Loggers);
     free(Loggers);
 }
 
@@ -92,6 +93,8 @@ void SwitchPrefix(const LoggerCollection *Loggers, const char *Prefix)
 LoggerCollection *InitLoggerDefault(const char *Name)
 {
     LoggerCollection *Loggers = malloc(sizeof(LoggerCollection));
+    Loggers->Loggers = malloc(1);
+
     if (!Loggers)
         return NULL; // Usually this won't happen
 
