@@ -19,14 +19,12 @@ FormitInstance *InitInstance()
     Instance->InstanceName = APPLICATION;
     Instance->Version      = APPLICATION;
 
-    Instance->AppearanceSettings = malloc(sizeof(FormitAppearance)); // Left unassigned for load
+    Instance->AppearanceSettings = CreateAppearanceDataDefault();
     Instance->ClientInfo         = GetGitClientInfo();
     Instance->GitUser            = malloc(sizeof(FormitGit)); // Left unassigned for load
     Instance->Logger             = InitLoggerDefault("Formit (Main)");
     Instance->Stager             = InitStager();
     Instance->Storage            = malloc(sizeof(FormitStorage)); // Left unassigned for load
-
-    Instance->AppearanceSettings->LoadingScreen = malloc(sizeof(AppearanceLoadingScreen));
 
     return Instance;
 }
