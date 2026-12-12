@@ -38,7 +38,7 @@ void AddLogger(LoggerCollection *Loggers, const char *LevelName, const int Backg
     Loggers->Loggers = NewLoggerList;
 }
 
-void Free(LoggerCollection *Loggers)
+void FreeLogger(LoggerCollection *Loggers)
 {
     for (size_t I = 0; I < Loggers->Size; I++)
         free(Loggers->Loggers[I]);

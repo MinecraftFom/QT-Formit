@@ -73,7 +73,7 @@ extern "C"
 #endif
 
 void AddLogger   (LoggerCollection *Loggers, const char *LevelName, int BackgroundColor, int FrontColor);
-void Free        (LoggerCollection *Loggers);
+void FreeLogger  (LoggerCollection *Loggers);
 void Log         (const LoggerCollection *Loggers, int LoggerId, const char *Message);
 void RemovePrefix(const LoggerCollection *Loggers);
 void SwitchPrefix(const LoggerCollection *Loggers, const char *Prefix);
