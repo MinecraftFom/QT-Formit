@@ -24,6 +24,11 @@ Appearance *CreateAppearanceData(const int Dw, const int Dh, const int Fs, const
     return App;
 }
 
+Appearance *CreateAppearanceDataDefault()
+{
+    return CreateAppearanceData(1920, 1080, 16, "#000000", "#000000", "#ff0000", "#ff0000", "#ffffff", "#ffffff");
+}
+
 void FreeAppearanceData(Appearance *App)
 {
     free(App->LoadingScreen);
