@@ -12,3 +12,52 @@ size_t CalculateLocationHash(const AssetsLocation Location)
     Hash = CombineHash(Hash, CalculateHash(Location.Child));
     return Hash;
 }
+
+size_t FindIndex(const AssetsManager *Manager, const size_t Hash)
+{
+    size_t Left = 0, Right = Manager->CollectedAssetsSize, Mid;
+
+    while (Mid = Left + (Right - Left) / 2, Left < Right)
+        if (Manager->IndexArray[Mid] < Hash)
+            Left = Mid + 1;
+        else
+            Right = Mid;
+
+    return Left;
+}
+
+Assets *Get(const AssetsManager *Manager, const AssetsLocation Location)
+{
+    const size_t Hash  = CalculateLocationHash(Location);
+    const size_t Index = FindIndex(Manager, Hash);
+    Assets *Asset = Manager->Assets[Index];
+    if (CalculateLocationHash(Asset->Location) != Hash)
+        return NULL;
+
+    return Asset;
+}
+
+void Insert(AssetsManager *Manager, const Assets *Asset)
+{
+    Manager->CollectedAssetsSize++;
+    Assets **AssetsList = Manager->Assets;
+    Assets **NewAssetsList = realloc(AssetsList, Manager->CollectedAssetsSize * sizeof(Assets *));
+
+    if (!NewAssetsList)
+    {
+        Log(Manager->Logger, FATAL, "OOM: Out of memory");
+        Manager->CollectedAssetsSize--;
+        return;
+    }
+
+    const size_t Hash  = CalculateLocationHash(Asset->Location);
+    const size_t Index = FindIndex(Manager, Hash);
+
+    for (size_t I = Manager->CollectedAssetsSize; Index < I; I--)
+    {
+        Manager->IndexArray[I] = Manager->IndexArray[I - 1];
+        Manager->Assets[I]     = Manager->Assets[I - 1];
+    }
+
+    Manager->IndexArray[Index] = Hash;
+}

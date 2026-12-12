@@ -6,16 +6,21 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 
-// Never suppose anyone to understand
-// what in world is this declaration doing
-#define GET_FROM_MAP(MAP, KEY) ((unsigned long long) KEY)[MAP->MemoryLayout]
-#define GET_VALUE(KEY) *((AssetsPiece*) ((unsigned long long) KEY))
-
+#include <logging.h>
 #include <third_party_includes/stb_image.h>
 
+typedef struct Assets         Assets;
+typedef enum   AssetsType     AssetsType;
 typedef struct AssetsLocation AssetsLocation;
 typedef struct AssetsManager  AssetsManager;
 typedef struct AssetsPiece    AssetsPiece;
+
+enum AssetsType
+{
+    COLOR,
+    IMAGE,
+    VIDEO
+};
 
 // Pathlike object
 // Path: ${Parent}/${Category}/${Child}
@@ -26,20 +31,14 @@ struct AssetsLocation
     const char *Child;
 };
 
-// A fast way to get the
-// object if we have the
-// memory address:
-// *(MemoryLayout + *Key)
-// which is equivalent to
-// MemoryLayout[*Key]
-// also equivalent to
-// *Key[MemoryLayout]
 struct AssetsManager
 {
+    LoggerCollection *Logger;
+
     size_t CollectedAssetsSize;
 
-    int *Index;
-    AssetsLocation **MemoryLayout;
+    size_t  *IndexArray;
+    Assets **Assets;
 };
 
 struct AssetsPiece
@@ -48,6 +47,17 @@ struct AssetsPiece
     int W, H, N;
 };
 
+struct Assets
+{
+    AssetsType     Type;
+    AssetsLocation Location;
+    void          *Data;
+};
+
 size_t CalculateLocationHash(AssetsLocation Location);
+size_t FindIndex            (const AssetsManager *Manager, size_t Hash);
+
+Assets *Get                  (const AssetsManager *Manager, AssetsLocation Location);
+void    Insert               (AssetsManager *Manager, const Assets *Assets);
 
 #endif
