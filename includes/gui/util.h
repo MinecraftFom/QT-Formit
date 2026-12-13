@@ -31,7 +31,7 @@ protected:
 
 private:
     Assets *Asset;
-    QRectF &Rect;
+    QRectF Rect;
 };
 
 #endif
