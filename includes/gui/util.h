@@ -27,7 +27,7 @@ public:
     FormitAssetsComponent(FormitInstance *Application, Assets *Asset, const QRectF &Rect, QWidget *Parent = nullptr);
 
 protected:
-    void paintEvent(QPaintEvent *event) override;
+    void paintEvent(QPaintEvent *Event) override;
 
 private:
     Assets *Asset;

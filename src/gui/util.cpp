@@ -28,23 +28,44 @@ Formit::Gui::Util::FormitAssetsComponent::FormitAssetsComponent(FormitInstance *
 {
 }
 
-void Formit::Gui::Util::FormitAssetsComponent::paintEvent(QPaintEvent *event)
+void Formit::Gui::Util::FormitAssetsComponent::paintEvent(QPaintEvent *Event)
 {
+    Q_UNUSED(Event);
+
     switch (this->Asset->Type)
     {
         case COLOR:
         {
             QPainter Painter(this);
-            const auto Color = static_cast<QString>(static_cast<char *>(this->Asset->Data));
+            const auto ColorData = static_cast<const AssetsColor *>(this->Asset->Data);
 
-            Painter.setBackground(QBrush(QColor(Color)));
+            switch (ColorData->Type)
+            {
+                case 0:
+                    Painter.setBackground(QBrush(QColor(ColorData->Colors[0])));
+                case 1:
+                {
+                    QLinearGradient Gradient(0, 0, this->width(), this->height());
+                    const size_t ColorCount = ColorData->ColorCount;
+                    const double Distance = 1.0 / static_cast<double>(ColorCount - 1);
+                    for (int I = 0; I < ColorCount; I++)
+                    {
+                        const double Position = I == ColorCount - 1? 1.0: I * Distance; // To prevent deviation caused by double numbers
+                        Gradient.setColorAt(Position, ColorData->Colors[I]);
+                    }
+
+                    Painter.fillRect(this->Rect, Gradient);
+                }
+                default:
+                    this->PrintLog(ERROR, "Invalid color type");
+            }
         }
         case IMAGE:
         {
             QPainter Painter(this);
-            const auto ImageData = static_cast<AssetsPiece *>(this->Asset->Data);
+            const auto ImageData = static_cast<AssetsImage *>(this->Asset->Data);
 
-            const QImage Image(ImageData->Pixels, ImageData->W, ImageData->H, QImage::Format_RGB32);
+            const QImage Image(ImageData->Pixels, ImageData->Width, ImageData->Height, QImage::Format_RGB32);
             Painter.drawImage(this->Rect, Image);
         }
         default:
