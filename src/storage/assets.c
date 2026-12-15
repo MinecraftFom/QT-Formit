@@ -73,4 +73,5 @@ AssetsManager *InitAssetsManager()
     Manager->IndexArray          = NULL;
     Manager->AssetSet            = NULL;
     Manager->Logger              = InitLoggerDefault("Assets-Manager");
+    return Manager;
 }
