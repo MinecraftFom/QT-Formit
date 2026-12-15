@@ -53,10 +53,23 @@ struct Assets
     void          *Data;
 };
 
-size_t CalculateLocationHash(AssetsLocation Location);
-size_t FindIndex            (const AssetsManager *Manager, size_t Hash);
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+size_t  CalculateLocationHash(AssetsLocation Location);
+size_t  FindIndex            (const AssetsManager *Manager, size_t Hash);
 
 Assets *Get                  (const AssetsManager *Manager, AssetsLocation Location);
 void    Insert               (AssetsManager *Manager, const Assets *Assets);
+
+void    Load                 (AssetsManager *Manager);
+
+// Initialization
+AssetsManager *InitAssetsManager();
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

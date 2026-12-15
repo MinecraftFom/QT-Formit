@@ -65,3 +65,12 @@ void Insert(AssetsManager *Manager, const Assets *Asset)
 
     Manager->IndexArray[Index] = Hash;
 }
+
+AssetsManager *InitAssetsManager()
+{
+    AssetsManager *Manager = malloc(sizeof(AssetsManager));
+    Manager->CollectedAssetsSize = 0;
+    Manager->IndexArray          = NULL;
+    Manager->AssetSet            = NULL;
+    Manager->Logger              = InitLoggerDefault("Assets-Manager");
+}
