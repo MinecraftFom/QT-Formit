@@ -5,7 +5,6 @@
 #define FORMIT_ASSETS 1
 
 #include <logging.h>
-#include <third_party_includes/stb_image.h>
 
 #ifndef __cplusplus
 typedef enum   AssetsType     AssetsType;

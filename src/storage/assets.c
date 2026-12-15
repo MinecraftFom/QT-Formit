@@ -4,6 +4,8 @@
 #include <api/hash.h>
 #include <assets.h>
 
+#include <third_party_includes/stb_image.h>
+
 #define STB_IMAGE_IMPLEMENTATION
 
 size_t CalculateLocationHash(const AssetsLocation Location)
