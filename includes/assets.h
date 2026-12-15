@@ -13,7 +13,11 @@ typedef enum   AssetsType     AssetsType;
 typedef struct Assets         Assets;
 typedef struct AssetsLocation AssetsLocation;
 typedef struct AssetsManager  AssetsManager;
-typedef struct AssetsPiece    AssetsPiece;
+typedef struct AssetsRoute    AssetsRoute;
+typedef struct AssetsSchedule AssetsSchedule;
+
+typedef struct AssetsColor AssetsColor;
+typedef struct AssetsImage AssetsImage;
 
 enum AssetsType
 {
@@ -32,6 +36,8 @@ struct AssetsLocation
 
 struct AssetsManager
 {
+    int Fd;
+
     LoggerCollection *Logger;
 
     size_t CollectedAssetsSize;
@@ -40,10 +46,20 @@ struct AssetsManager
     Assets **AssetSet;
 };
 
-struct AssetsPiece
+struct AssetsRoute
 {
-    unsigned char *Pixels;
-    int W, H, N;
+    const char    *FilePath; // Relative
+
+    AssetsType     Type;
+    AssetsLocation Location;
+};
+
+struct AssetsSchedule
+{
+    LoggerCollection *Logger;
+
+    size_t        Size;
+    AssetsRoute **Routes;
 };
 
 struct Assets
@@ -53,6 +69,19 @@ struct Assets
     void          *Data;
 };
 
+struct AssetsColor
+{
+    int Type; // 0 -> Single, 1 -> Gradient
+    size_t ColorCount;
+    unsigned int Colors[]; // Each int refers to a full rgb hex
+};
+
+struct AssetsImage
+{
+    unsigned char *Pixels;
+    int Width, Height, Channels; // Usually, channel count is 4, referring R, G, B, A
+};
+
 #ifdef __cplusplus
 extern "C"
 {
@@ -60,13 +89,24 @@ extern "C"
 size_t  CalculateLocationHash(AssetsLocation Location);
 size_t  FindIndex            (const AssetsManager *Manager, size_t Hash);
 
+// Assets
+Assets *CreateAsset          (AssetsType Type, AssetsLocation Location, void *Data);
+Assets *CreateAssets         (AssetsManager *Manager, AssetsType Type, AssetsLocation Location, void *Data);
+void    FreeAssetsManager    (AssetsManager *Manager);
 Assets *Get                  (const AssetsManager *Manager, AssetsLocation Location);
 void    Insert               (AssetsManager *Manager, const Assets *Assets);
 
-void    Load                 (AssetsManager *Manager);
+void    Load                 (AssetsManager *Manager, const AssetsRoute *Route);
+
+// Assets Routes
+AssetsRoute *CreateAssetsRoute (const char *FilePath, AssetsType Type, AssetsLocation Location);
+AssetsRoute *CreateAssetsRoutes(AssetsSchedule *Scheduler, const char *FilePath, AssetsType Type, AssetsLocation Location);
+void         FreeAssetsSchedule(AssetsSchedule *Scheduler);
+void         InsertAssetsRoute (AssetsSchedule *Scheduler, const AssetsRoute *Route);
 
 // Initialization
-AssetsManager *InitAssetsManager();
+AssetsManager  *InitAssetsManager(int Fd);
+AssetsSchedule *InitAssetsSchedule(const AssetsManager *Parent);
 
 #ifdef __cplusplus
 }
