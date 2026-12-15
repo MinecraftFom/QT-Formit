@@ -4,6 +4,8 @@
 #include <api/hash.h>
 #include <assets.h>
 
+#define STB_IMAGE_IMPLEMENTATION
+
 size_t CalculateLocationHash(const AssetsLocation Location)
 {
     size_t Hash = 0;
@@ -30,7 +32,7 @@ Assets *Get(const AssetsManager *Manager, const AssetsLocation Location)
 {
     const size_t Hash  = CalculateLocationHash(Location);
     const size_t Index = FindIndex(Manager, Hash);
-    Assets *Asset = Manager->Assets[Index];
+    Assets *Asset = Manager->AssetSet[Index];
     if (CalculateLocationHash(Asset->Location) != Hash)
         return NULL;
 
@@ -40,7 +42,7 @@ Assets *Get(const AssetsManager *Manager, const AssetsLocation Location)
 void Insert(AssetsManager *Manager, const Assets *Asset)
 {
     Manager->CollectedAssetsSize++;
-    Assets **AssetsList = Manager->Assets;
+    Assets **AssetsList = Manager->AssetSet;
     Assets **NewAssetsList = realloc(AssetsList, Manager->CollectedAssetsSize * sizeof(Assets *));
 
     if (!NewAssetsList)
@@ -56,7 +58,7 @@ void Insert(AssetsManager *Manager, const Assets *Asset)
     for (size_t I = Manager->CollectedAssetsSize; Index < I; I--)
     {
         Manager->IndexArray[I] = Manager->IndexArray[I - 1];
-        Manager->Assets[I]     = Manager->Assets[I - 1];
+        Manager->AssetSet[I]   = Manager->AssetSet[I - 1];
     }
 
     Manager->IndexArray[Index] = Hash;

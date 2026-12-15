@@ -4,13 +4,14 @@
 #ifndef FORMIT_ASSETS
 #define FORMIT_ASSETS 1
 
-#define STB_IMAGE_IMPLEMENTATION
-
 #include <logging.h>
 #include <third_party_includes/stb_image.h>
 
-typedef struct Assets         Assets;
+#ifndef __cplusplus
 typedef enum   AssetsType     AssetsType;
+#endif
+
+typedef struct Assets         Assets;
 typedef struct AssetsLocation AssetsLocation;
 typedef struct AssetsManager  AssetsManager;
 typedef struct AssetsPiece    AssetsPiece;
@@ -37,7 +38,7 @@ struct AssetsManager
     size_t CollectedAssetsSize;
 
     size_t  *IndexArray;
-    Assets **Assets;
+    Assets **AssetSet;
 };
 
 struct AssetsPiece
