@@ -6,6 +6,7 @@
 #include <QApplication>
 
 #include <formit.h>
+#include <gui/git/login_screen.h>
 #include <gui/load.h>
 
 int main(int Argc, char *Argv[])
@@ -25,6 +26,9 @@ int main(int Argc, char *Argv[])
     Formit::Gui::Load::FormitSplashScreen FormitSplash(Formit);
     FormitSplash.show();
     FormitSplash.StartLoadInBackground();
+
+    Formit::Gui::Git::LoginScreen::FormitLoginScreen LoginScreen(Formit);
+    LoginScreen.show();
 
     const int Result = QApplication::exec();
 
