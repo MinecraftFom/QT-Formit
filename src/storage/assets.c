@@ -1,6 +1,8 @@
 // Code written by Fom477
 // Copyright Fom477 2026
 
+#define STB_IMAGE_IMPLEMENTATION
+
 #include <api/hash.h>
 #include <assets.h>
 #include <errno.h>
@@ -11,8 +13,6 @@
 #include <sys/stat.h>
 
 #include <third_party_includes/stb_image.h>
-
-#define STB_IMAGE_IMPLEMENTATION
 
 static Assets *HandleColor(char *Raw, AssetsLocation Location, size_t Size);
 static Assets *HandleImage(char *Raw, AssetsLocation Location, size_t Size);
