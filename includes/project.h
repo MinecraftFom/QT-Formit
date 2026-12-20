@@ -8,11 +8,13 @@
 
 #include <git/repo.h>
 
+#include "remote/download.h"
+
 typedef struct Project                  Project;
 typedef struct ProjectDependency        ProjectDependency;
 typedef struct ProjectDependencyManager ProjectDependencyManager;
-typedef struct ProjectIDE               ProjectIDE;
 typedef struct ProjectProfile           ProjectProfile;
+typedef struct ProjectSetup             ProjectSetup;
 
 struct Project
 {
@@ -50,7 +52,19 @@ struct ProjectProfile
         ProjectDependency **Dependencies;
     } Dependencies;
 
-    ProjectIDE *IDE;
+    union
+    {
+        const char     *Name;
+        const char     *BinaryFile;
+        const char     *Cli;
+        DownloadSource *Source;
+    } IDE;
+};
+
+// Under dev
+struct ProjectSetup
+{
+
 };
 
 #ifdef __cplusplus
@@ -58,7 +72,9 @@ extern "C"
 {
 #endif
 
-void ImportRemoteRepository(const char *RemoteRepositoryURL);
+void CreateLocaleRepository(const char *TargetRepositoryURL);
+void ImportLocaleRepository(const char *LocaleRepositoryURL);
+void ImportRemoteRepository(const char *Dest, const char *RemoteRepositoryURL);
 
 #ifdef __cplusplus
 }
