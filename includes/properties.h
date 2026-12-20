@@ -24,6 +24,8 @@ typedef enum SystemType SystemType;
     #define IS_BIG_ENDIAN    1
 #endif
 
+#define SUPPORTED_PLATFORM_COUNT 7
+
 enum SystemType
 {
     ANDROID,
