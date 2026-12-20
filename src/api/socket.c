@@ -1,13 +1,15 @@
 // Code written by Fom477
 // Copyright Fom477 2026
 
+#include <curl/curl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <curl/curl.h>
 
 #include <api/socket.h>
+#include <multiplatform.h>
+#include <properties.h>
 
 char *PerformHttp(const char *Url, struct curl_slist *Header)
 {
@@ -126,45 +128,34 @@ size_t WriteCallback(const void *Content, const size_t Size, const size_t N, voi
     return ActualSize;
 }
 
-#if defined(__unix__)
-#define WEBLINK_APPLICATION "xdg-open"
-#elif defined(_WIN32)
-// TODO: complete
-#define WEBLINK_APPLICATION
-#elif defined(__APPLE__)
-// TODO: complete
-#define WEBLINK_APPLICATION
-#else
-#error Unsupported platform
-#endif
 
-#ifndef WEBLINK_APPLICATION
-#error Incomplete code. Please re-download the source code
-#endif
-
-#if defined(__unix__) || defined(__APPLE__)
 inline void StartBrowser(const char *Url)
 {
     printf("Starting browser of link %s\n", Url);
-    const pid_t Pid = fork();
-    if (Pid < 0)
+    Args *Arg = NULL;
+
+    switch (SYSTEM)
     {
-        perror("ForkError");
-        return;
+        case LINUX:
+        {
+            Arg = AppendArg(Arg, (char *) Url);
+            OpenApplicationCall("xdg-open", Arg);
+        }
+        case MACOS:
+        {
+            Arg = AppendArg(Arg, (char *) Url);
+            OpenApplicationCall("open", Arg);
+        }
+        case WINDOWS:
+        {
+            char Link[512];
+            snprintf(Link, sizeof(Link), "[%s](%s)", Url, Url);
+            Arg = AppendArgs(Arg, 2, "", Link);
+            OpenApplicationCall("start", Arg);
+        }
+        default:
+            fprintf(stderr, "Current platform is not supported by Formit, please report this to the contributors or the author\n");
     }
 
-    if (Pid != 0)
-        return;
-
-    printf("Successfully entered child thread of browser, opening %s\n", Url);
-    char *Args[] = {WEBLINK_APPLICATION, (char *) Url, NULL};
-    execvp(WEBLINK_APPLICATION, Args);
-    exit(1);
+    FreeArgs(Arg);
 }
-#elif defined(_WIN32)
-#include <windows.h>
-inline void StartBrowser(const char *Url)
-{
-    printf("Sorry, but since I'm not advanced in Win32 programming, I don't know how to start a browser. Please open the following link in the browser by your own: %s", Url);
-}
-#endif
