@@ -171,37 +171,13 @@ char *StartDownloading(DownloadProfile *Profile, const DownloadSource Source)
 
 size_t GetContentLength(const char *URL)
 {
-    char *Result = PerformHttp(URL, NULL);
-    char *Marker = Result; // Marks the address
+    CURL *Curl = Perform(URL, NULL);
+    if (!Curl)
+        return 0;
 
-    const char  *Key  = "content-length:";
-    const size_t KeyS = strlen(Key);
+    curl_off_t Length = 0;
 
-    while (*Result != '\0')
-    {
-        if (Result[0] == '\r' && Result[1] == '\n') break;
-        if (Result[0] == '\n') break;
-
-        if (strncasecmp(Result, Key, KeyS) == 0)
-        {
-            Result += KeyS;
-            while (*Result == ' ' || *Result == '\t') Result++;
-
-            errno = 0;
-            char  *End = NULL;
-            const size_t Val = strtoll(Result, &End, 10);
-            free(Result);
-            if (End != Result && errno == 0)
-                return Val;
-
-            return 0;
-        }
-
-        char *Next = strchr(Result, '\n');
-        if (!Next) break;
-        Result = Next + 1;
-    }
-
-    free(Marker); // The result's pointer is shifted. Here we free the original pointer
-    return 0;
+    curl_easy_getinfo(Curl, CURLINFO_CONTENT_LENGTH_DOWNLOAD_T, &Length);
+    curl_easy_cleanup(Curl);
+    return Length < 0? 0: Length;
 }

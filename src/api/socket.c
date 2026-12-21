@@ -141,9 +141,11 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
 
     curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
     curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(Curl, CURLOPT_HTTPGET,        1L);
     curl_easy_setopt(Curl, CURLOPT_WRITEFUNCTION,  WriteCallback);
     curl_easy_setopt(Curl, CURLOPT_WRITEDATA,      (void *)&Mem);
+    curl_easy_setopt(Curl, CURLOPT_VERBOSE,        1L);
+    curl_easy_setopt(Curl, CURLOPT_IPRESOLVE,      CURL_IPRESOLVE_V4);
+    curl_easy_setopt(Curl, CURLOPT_HTTP_VERSION,   CURL_HTTP_VERSION_1_1);
 
     if (Header)
         curl_easy_setopt(Curl, CURLOPT_HTTPHEADER, Header);
@@ -159,7 +161,6 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
         goto OnError;
     }
 
-    fprintf(stdout, "Got data: %s\n", Mem.Memory);
     free(Mem.Memory);
 
     return Curl;
