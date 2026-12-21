@@ -149,8 +149,6 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
         curl_easy_setopt(Curl, CURLOPT_HTTPHEADER, Header);
 
     const CURLcode Res = curl_easy_perform(Curl);
-    if (Header)
-        curl_slist_free_all(Header);
 
     if (Res != CURLE_OK)
     {
