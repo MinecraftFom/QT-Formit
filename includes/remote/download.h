@@ -4,6 +4,8 @@
 #ifndef FORMIT_DOWNLOAD
 #define FORMIT_DOWNLOAD 1
 
+#include <threads.h>
+
 #include <logging.h>
 #include <properties.h>
 
