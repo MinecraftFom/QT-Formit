@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include <api/socket.h>
 #include <multiplatform.h>
@@ -36,12 +35,15 @@ char *PerformHttp(const char *Url, struct curl_slist *Header)
     curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
     curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(Curl, CURLOPT_HTTPGET,        1L);
-    curl_easy_setopt(Curl, CURLOPT_HTTPHEADER,     Header);
     curl_easy_setopt(Curl, CURLOPT_WRITEFUNCTION,  WriteCallback);
     curl_easy_setopt(Curl, CURLOPT_WRITEDATA,      (void *)&Mem);
 
+    if (Header)
+        curl_easy_setopt(Curl, CURLOPT_HTTPHEADER, Header);
+
     const CURLcode Res = curl_easy_perform(Curl);
-    curl_slist_free_all(Header);
+    if (Header)
+        curl_slist_free_all(Header);
     curl_easy_cleanup(Curl);
 
     if (Res != CURLE_OK)
@@ -110,6 +112,60 @@ char *PerformCurl(const char *Url, struct curl_slist *Header, char *Body, const 
 OnError:
     if (!Error)
         Error = "NULL Specified";
+
+    fprintf(stderr, "%s\n", Error);
+    return NULL;
+}
+
+CURL *Perform(const char *Url, struct curl_slist *Header)
+{
+    char *Error;
+    CURL *Curl = curl_easy_init();
+    if (!Curl)
+    {
+        Error = "CurlError: Unable to init curl";
+        goto OnError;
+    }
+
+    CurlMemoryStruct Mem;
+    Mem.Memory = malloc(1);
+    Mem.Size   = 0;
+
+    if (!Mem.Memory)
+    {
+        Error = "OOM: No enough memory to alloc";
+        goto OnError;
+    }
+
+    curl_easy_setopt(Curl, CURLOPT_URL,            Url);
+
+    curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
+    curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(Curl, CURLOPT_HTTPGET,        1L);
+    curl_easy_setopt(Curl, CURLOPT_WRITEFUNCTION,  WriteCallback);
+    curl_easy_setopt(Curl, CURLOPT_WRITEDATA,      (void *)&Mem);
+
+    if (Header)
+        curl_easy_setopt(Curl, CURLOPT_HTTPHEADER, Header);
+
+    const CURLcode Res = curl_easy_perform(Curl);
+    if (Header)
+        curl_slist_free_all(Header);
+
+    if (Res != CURLE_OK)
+    {
+        perror("CurlError");
+        fprintf(stderr, "Curl failed with code %d\n", Res);
+        Error = "CurlError: Unable to perform curl";
+        free(Mem.Memory);
+        goto OnError;
+    }
+
+    return Curl;
+
+    OnError:
+        if (!Error)
+            Error = "NULL Specified";
 
     fprintf(stderr, "%s\n", Error);
     return NULL;
