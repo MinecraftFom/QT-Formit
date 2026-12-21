@@ -25,6 +25,7 @@ struct DownloadScheduler
     const char      *Source;
     int              WorkingWorkerCount, Total;
     DownloadWorker **Workers;
+    thrd_t          *WorkerThreads;
     char             Buffer[];
 };
 

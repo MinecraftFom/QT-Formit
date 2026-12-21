@@ -26,6 +26,7 @@ void FreeDownloadScheduler(DownloadScheduler *Scheduler)
         FreeDownloadWorker(Scheduler->Workers[Index]);
 
     free(Scheduler->Workers);
+    free(Scheduler->WorkerThreads);
     free(Scheduler);
 }
 
@@ -45,6 +46,9 @@ DownloadProfile *InitProfile(const size_t EachAllocCount, const size_t MaxThread
 
 DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource *Source)
 {
+    if (!Profile->EachAllocCount || !Profile->MaxThreads)
+        return NULL; // Checks whether the profile is legal or not
+
     if (!Source->Idx[SYSTEM])
     {
         Log(Profile->Logger, ERROR, "File not supported on the current system");
@@ -68,6 +72,7 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
     Scheduler->WorkingWorkerCount = WorkerCount;
     Scheduler->Total              = WorkerCount;
     Scheduler->Workers            = malloc(sizeof(DownloadWorker *) * WorkerCount);
+    Scheduler->WorkerThreads      = malloc(sizeof(thrd_t) * WorkerCount);
 
     size_t From = 0;
 
@@ -114,15 +119,15 @@ int EnterWorkerField(void *Argv)
         Worker->CurrentOffset = End;
 
         char Range[64];
-        snprintf(Range, sizeof(Range), "Range: %zu-%zu", Start, End);
+        snprintf(Range, sizeof(Range), "Range: bytes=%zu-%zu", Start, End);
         struct curl_slist *List = NULL;
         List = curl_slist_append(List, Range);
 
         char *DataStream = PerformHttp(URL, List);
         if (!DataStream)
-            return -1;
+            goto Error;
 
-        memcpy(Worker->Buffer + (Start - Worker->From), DataStream, End - Start);
+        memcpy(Worker->Buffer + (Start - Worker->From), DataStream, End - Start + 1);
 
         Worker->Count += End - Start;
         free(DataStream);
@@ -134,22 +139,32 @@ int EnterWorkerField(void *Argv)
 
     Worker->Scheduler->WorkingWorkerCount--;
     return 0;
+
+Error:
+    Worker->Scheduler->WorkingWorkerCount--;
+    return -1;
 }
 
 char *StartDownloading(DownloadProfile *Profile, const DownloadSource *Source)
 {
     DownloadScheduler *Scheduler = InitScheduler(Profile, Source);
+    if (!Scheduler)
+        return NULL;
+
     for (int Index = 0; Index < Scheduler->Total; Index++)
     {
         thrd_t Thread;
         thrd_create(&Thread, EnterWorkerField, Scheduler->Workers[Index]);
-        thrd_join(Thread, NULL);
+        Scheduler->WorkerThreads[Index] = Thread;
     }
+
+    for (int Index = 0; Index < Scheduler->Total; Index++)
+        thrd_join(Scheduler->WorkerThreads[Index], NULL);
 
     while (Scheduler->WorkingWorkerCount > 0)
         usleep(1); // Wait until threads finished
 
-    char *Data = Scheduler->Buffer;
+    char *Data = strdup(Scheduler->Buffer);
     FreeDownloadScheduler(Scheduler);
     return Data;
 }
@@ -157,6 +172,7 @@ char *StartDownloading(DownloadProfile *Profile, const DownloadSource *Source)
 size_t GetContentLength(const char *URL)
 {
     char *Result = PerformHttp(URL, NULL);
+    char *Marker = Result; // Marks the address
 
     const char  *Key  = "content-length:";
     const size_t KeyS = strlen(Key);
@@ -186,6 +202,6 @@ size_t GetContentLength(const char *URL)
         Result = Next + 1;
     }
 
-    free(Result);
+    free(Marker); // The result's pointer is shifted. Here we free the original pointer
     return 0;
 }
