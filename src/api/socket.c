@@ -168,6 +168,8 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
             Error = "NULL Specified";
 
     fprintf(stderr, "%s\n", Error);
+    if (Curl)
+        curl_easy_cleanup(Curl);
     return NULL;
 }
 
