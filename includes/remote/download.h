@@ -53,7 +53,7 @@ extern "C"
 #endif
 
 DownloadProfile   *InitProfile  (size_t EachAllocCount, size_t MaxThreads);
-DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource *Source);
+DownloadScheduler *InitScheduler(DownloadProfile *Profile, DownloadSource Source);
 DownloadWorker    *InitWorker   (DownloadScheduler *Scheduler, int Id, size_t From, size_t Size);
 
 void FreeDownloadProfile  (DownloadProfile *Profile);
@@ -61,7 +61,7 @@ void FreeDownloadScheduler(DownloadScheduler *Scheduler);
 void FreeDownloadWorker   (DownloadWorker *Worker);
 
 int   EnterWorkerField(void *Argv);
-char *StartDownloading(DownloadProfile *Profile, const DownloadSource *Source);
+char *StartDownloading(DownloadProfile *Profile, DownloadSource Source);
 
 #ifdef __cplusplus
 }

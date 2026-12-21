@@ -44,18 +44,18 @@ DownloadProfile *InitProfile(const size_t EachAllocCount, const size_t MaxThread
     return Profile;
 }
 
-DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource *Source)
+DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource Source)
 {
-    if (!Profile->EachAllocCount || !Profile->MaxThreads)
+    if (!Profile || !Profile->EachAllocCount || !Profile->MaxThreads)
         return NULL; // Checks whether the profile is legal or not
 
-    if (!Source->Idx[SYSTEM])
+    if (!Source.Idx[SYSTEM])
     {
         Log(Profile->Logger, ERROR, "File not supported on the current system");
         return NULL;
     }
 
-    const char  *URL = Source->URL[SYSTEM];
+    const char  *URL = Source.URL[SYSTEM];
     const size_t Length = GetContentLength(URL);
     if (Length == 0)
     {
@@ -145,7 +145,7 @@ Error:
     return -1;
 }
 
-char *StartDownloading(DownloadProfile *Profile, const DownloadSource *Source)
+char *StartDownloading(DownloadProfile *Profile, const DownloadSource Source)
 {
     DownloadScheduler *Scheduler = InitScheduler(Profile, Source);
     if (!Scheduler)
