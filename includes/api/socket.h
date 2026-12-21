@@ -21,6 +21,7 @@ extern "C" void  StartBrowser(const char *Url);
 #else
 char *PerformCurl (const char *Url, struct curl_slist *Header, char *Body, const char *Method);
 char *PerformHttp (const char *Url, struct curl_slist *Header);
+CURL *Perform     (const char *Url, struct curl_slist *Header);
 void  StartBrowser(const char *Url);
 #endif
 #endif
