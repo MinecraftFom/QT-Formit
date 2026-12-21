@@ -161,6 +161,9 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
         goto OnError;
     }
 
+    fprintf(stdout, "Got data: %s\n", Mem.Memory);
+    free(Mem.Memory);
+
     return Curl;
 
     OnError:
