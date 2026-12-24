@@ -9,6 +9,9 @@
 #include <gui/git/login_screen.h>
 #include <gui/load.h>
 
+#define DISTRIBUTION 0
+
+#if DISTRIBUTION
 int main(int Argc, char *Argv[])
 {
     // Headed check
@@ -36,3 +39,15 @@ int main(int Argc, char *Argv[])
     FreeFormit(Formit);
     return Result;
 }
+#else
+extern "C"
+{
+extern void DownloadFile(const char *File);
+int main(int Argc, char *Argv[])
+{
+    // Test code
+    DownloadFile("https://speedtest.claranet.nl/downloadtest/bin/1GB.bin?_gl=1*x8zsyy*_ga*NzU4NDk1NS4xNzk4MTIwMjAz*_ga_JCYM2DZQPM*czE3OTgxMjAyMDEkbzEkZzAkdDE3OTgxMjA1MTkkajYwJGwwJGgw");
+    return 0;
+}
+}
+#endif
