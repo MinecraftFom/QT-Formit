@@ -16,7 +16,7 @@ typedef struct DownloadWorker    DownloadWorker;
 
 struct DownloadProfile
 {
-    size_t EachAllocCount, MaxThreads;
+    size_t EachAllocCount, MaxRetries, MaxThreads;
     LoggerCollection *Logger;
 };
 
@@ -25,7 +25,7 @@ struct DownloadScheduler
     DownloadProfile *Profile;
 
     const char      *Source;
-    int              WorkingWorkerCount, Total;
+    size_t           WorkingWorkerCount, Total;
     DownloadWorker **Workers;
     thrd_t          *WorkerThreads;
     char             Buffer[];
@@ -40,7 +40,7 @@ struct DownloadSource
 struct DownloadWorker
 {
     DownloadScheduler *Scheduler;
-    int WorkerPieceId;
+    size_t WorkerPieceId;
     size_t Size, Count;
     size_t From, To, CurrentOffset; // Bytes range
 
@@ -52,9 +52,9 @@ extern "C"
 {
 #endif
 
-DownloadProfile   *InitProfile  (size_t EachAllocCount, size_t MaxThreads);
+DownloadProfile   *InitProfile  (size_t EachAllocCount, size_t MaxRetries, size_t MaxThreads);
 DownloadScheduler *InitScheduler(DownloadProfile *Profile, DownloadSource Source);
-DownloadWorker    *InitWorker   (DownloadScheduler *Scheduler, int Id, size_t From, size_t Size);
+DownloadWorker    *InitWorker   (DownloadScheduler *Scheduler, size_t Id, size_t From, size_t Size);
 
 void FreeDownloadProfile  (DownloadProfile *Profile);
 void FreeDownloadScheduler(DownloadScheduler *Scheduler);

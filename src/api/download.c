@@ -35,10 +35,11 @@ void FreeDownloadWorker(DownloadWorker *Worker)
     free(Worker);
 }
 
-DownloadProfile *InitProfile(const size_t EachAllocCount, const size_t MaxThreads)
+DownloadProfile *InitProfile(const size_t EachAllocCount, const size_t MaxRetries, const size_t MaxThreads)
 {
     DownloadProfile *Profile = malloc(sizeof(DownloadProfile));
     Profile->EachAllocCount = EachAllocCount;
+    Profile->MaxRetries     = MaxRetries;
     Profile->MaxThreads     = MaxThreads;
     Profile->Logger         = InitLoggerDefault("Downloader");
     return Profile;
@@ -68,15 +69,15 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
     }
 
     size_t WorkerCount = Length / 1024 + (Length % 1024 != 0);
-    WorkerCount = WorkerCount >= Profile->MaxThreads? (int) Profile->MaxThreads: WorkerCount;
+    WorkerCount = WorkerCount >= Profile->MaxThreads? Profile->MaxThreads: WorkerCount;
 
     const size_t Size = Length / WorkerCount;
 
     DownloadScheduler *Scheduler = malloc(sizeof(DownloadScheduler) + sizeof(char) * Length);
     Scheduler->Source             = URL;
     Scheduler->Profile            = Profile;
-    Scheduler->WorkingWorkerCount = (int) WorkerCount;
-    Scheduler->Total              = (int) WorkerCount;
+    Scheduler->WorkingWorkerCount = WorkerCount;
+    Scheduler->Total              =  WorkerCount;
     Scheduler->Workers            = malloc(sizeof(DownloadWorker *) * WorkerCount);
     Scheduler->WorkerThreads      = malloc(sizeof(thrd_t) * WorkerCount);
 
@@ -92,7 +93,7 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
     return Scheduler;
 }
 
-DownloadWorker *InitWorker(DownloadScheduler *Scheduler, const int Id, const size_t From, const size_t Size)
+DownloadWorker *InitWorker(DownloadScheduler *Scheduler, const size_t Id, const size_t From, const size_t Size)
 {
     DownloadWorker *Worker = malloc(sizeof(DownloadWorker) + sizeof(char) * Size); // Added buffer allocation
     Worker->WorkerPieceId = Id;
@@ -107,16 +108,32 @@ DownloadWorker *InitWorker(DownloadScheduler *Scheduler, const int Id, const siz
 
 int EnterWorkerField(void *Argv)
 {
+    size_t Retries = 0;
     DownloadWorker *Worker = Argv;
 
     const LoggerCollection *Logger = Worker->Scheduler->Profile->Logger;
     char EnterMessage[64];
-    snprintf(EnterMessage, sizeof(EnterMessage), "Starting worker thread %d", Worker->WorkerPieceId);
+    snprintf(EnterMessage, sizeof(EnterMessage), "Starting worker thread %zu", Worker->WorkerPieceId);
     Log(Logger, INFO, EnterMessage);
 
     const size_t EachAllocCount = Worker->Scheduler->Profile->EachAllocCount;
     const char  *URL            = Worker->Scheduler->Source;
 
+    goto Worker;;
+
+Retry:
+    Retries++;
+    if (Retries > Worker->Scheduler->Profile->MaxRetries)
+    {
+        Log(Logger, ERROR, "Reached max retries, stopping thread");
+        return -1;
+    }
+
+    char EnterMessage2[64];
+    snprintf(EnterMessage2, sizeof(EnterMessage2), "Retry %zu on worker thread %zu", Retries, Worker->WorkerPieceId);
+    Log(Logger, INFO, EnterMessage2);
+
+Worker:
     while (Worker->Count < Worker->Size)
     {
         const size_t Start    = Worker->CurrentOffset;
@@ -148,7 +165,7 @@ int EnterWorkerField(void *Argv)
 
 Error:
     Worker->Scheduler->WorkingWorkerCount--;
-    return -1;
+    goto Retry;
 }
 
 char *StartDownloading(DownloadProfile *Profile, const DownloadSource Source)
