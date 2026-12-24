@@ -55,7 +55,6 @@ char *PerformHttp(const char *Url, struct curl_slist *Header)
         goto OnError;
     }
 
-    printf("Got response data: %s\n", Mem.Memory);
     return Mem.Memory;
 OnError:
     if (!Error)
@@ -107,7 +106,6 @@ char *PerformCurl(const char *Url, struct curl_slist *Header, char *Body, const 
         goto OnError;
     }
 
-    printf("Got response data: %s\n", Mem.Memory);
     return Mem.Memory;
 OnError:
     if (!Error)
