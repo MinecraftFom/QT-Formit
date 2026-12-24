@@ -15,13 +15,16 @@ struct CurlMemoryStruct
 size_t WriteCallback(const void *Content, size_t Size, size_t N, void *Mem);
 
 #ifdef __cplusplus
-extern "C" char *PerformCurl (const char *Url, struct curl_slist *Header, char *Body, const char *Method);
-extern "C" char *PerformHttp (const char *Url, struct curl_slist *Header);
-extern "C" void  StartBrowser(const char *Url);
-#else
+extern "C"
+{
+#endif
+
 char *PerformCurl (const char *Url, struct curl_slist *Header, char *Body, const char *Method);
 char *PerformHttp (const char *Url, struct curl_slist *Header);
 CURL *Perform     (const char *Url, struct curl_slist *Header);
 void  StartBrowser(const char *Url);
+
+#ifdef __cplusplus
+}
 #endif
 #endif

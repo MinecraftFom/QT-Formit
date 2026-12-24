@@ -127,25 +127,11 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
         goto OnError;
     }
 
-    CurlMemoryStruct Mem;
-    Mem.Memory = malloc(1);
-    Mem.Size   = 0;
-
-    if (!Mem.Memory)
-    {
-        Error = "OOM: No enough memory to alloc";
-        goto OnError;
-    }
-
     curl_easy_setopt(Curl, CURLOPT_URL,            Url);
 
     curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
     curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(Curl, CURLOPT_WRITEFUNCTION,  WriteCallback);
-    curl_easy_setopt(Curl, CURLOPT_WRITEDATA,      (void *)&Mem);
     curl_easy_setopt(Curl, CURLOPT_VERBOSE,        1L);
-    curl_easy_setopt(Curl, CURLOPT_IPRESOLVE,      CURL_IPRESOLVE_V4);
-    curl_easy_setopt(Curl, CURLOPT_HTTP_VERSION,   CURL_HTTP_VERSION_1_1);
 
     if (Header)
         curl_easy_setopt(Curl, CURLOPT_HTTPHEADER, Header);
@@ -157,11 +143,8 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
         perror("CurlError");
         fprintf(stderr, "Curl failed with code %d\n", Res);
         Error = "CurlError: Unable to perform curl";
-        free(Mem.Memory);
         goto OnError;
     }
-
-    free(Mem.Memory);
 
     return Curl;
 
