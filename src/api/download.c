@@ -126,6 +126,10 @@ Retry:
     if (Retries > Worker->Scheduler->Profile->MaxRetries)
     {
         Log(Logger, ERROR, "Reached max retries, stopping thread");
+        while (Worker->Scheduler->WorkingWorkerCount != Worker->WorkerPieceId + 1)
+            usleep(1);
+
+        Worker->Scheduler->WorkingWorkerCount--;
         return -1;
     }
 
@@ -164,7 +168,6 @@ Worker:
     return 0;
 
 Error:
-    Worker->Scheduler->WorkingWorkerCount--;
     goto Retry;
 }
 
