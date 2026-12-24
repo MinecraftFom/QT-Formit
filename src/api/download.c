@@ -55,7 +55,11 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
         return NULL;
     }
 
-    const char  *URL = Source.URL[SYSTEM];
+    char EnterMsg[512];
+    const char *URL = Source.URL[SYSTEM];
+    snprintf(EnterMsg, sizeof(EnterMsg), "Downloading from link %s", URL);
+
+    Log(Profile->Logger, INFO, EnterMsg);
     const size_t Length = GetContentLength(URL);
     if (Length == 0)
     {
@@ -63,14 +67,16 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
         return NULL;
     }
 
-    const int WorkerCount = (int) (Length / Profile->MaxThreads + (Length % Profile->MaxThreads != 0));
-    const size_t Size     = Length / WorkerCount;
+    size_t WorkerCount = Length / 1024 + (Length % 1024 != 0);
+    WorkerCount = WorkerCount >= Profile->MaxThreads? (int) Profile->MaxThreads: WorkerCount;
+
+    const size_t Size = Length / WorkerCount;
 
     DownloadScheduler *Scheduler = malloc(sizeof(DownloadScheduler) + sizeof(char) * Length);
     Scheduler->Source             = URL;
     Scheduler->Profile            = Profile;
-    Scheduler->WorkingWorkerCount = WorkerCount;
-    Scheduler->Total              = WorkerCount;
+    Scheduler->WorkingWorkerCount = (int) WorkerCount;
+    Scheduler->Total              = (int) WorkerCount;
     Scheduler->Workers            = malloc(sizeof(DownloadWorker *) * WorkerCount);
     Scheduler->WorkerThreads      = malloc(sizeof(thrd_t) * WorkerCount);
 
@@ -133,7 +139,7 @@ int EnterWorkerField(void *Argv)
         free(DataStream);
     }
 
-    memcpy(Worker->Buffer + Worker->From, Worker->Buffer, Worker->Size);
+    memcpy(Worker->Scheduler->Buffer + Worker->From, Worker->Buffer, Worker->Size);
     while (Worker->Scheduler->WorkingWorkerCount != Worker->WorkerPieceId + 1)
         usleep(1);
 
