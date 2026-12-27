@@ -39,10 +39,12 @@ struct DownloadSource
 
 struct DownloadWorker
 {
+    size_t CurrentOffset;
+
     DownloadScheduler *Scheduler;
     size_t WorkerPieceId;
     size_t Size, Count;
-    size_t From, To, CurrentOffset; // Bytes range
+    size_t From, To; // Bytes range
 
     char Buffer[];
 };

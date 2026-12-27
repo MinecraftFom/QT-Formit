@@ -57,11 +57,9 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
         return NULL;
     }
 
-    char EnterMsg[512];
     const char *URL = Source.URL[SYSTEM];
-    snprintf(EnterMsg, sizeof(EnterMsg), "Downloading from link %s", URL);
+    Log2(Profile->Logger, INFO, "Downloading from link %s", URL);
 
-    Log(Profile->Logger, INFO, EnterMsg);
     const size_t Length = GetContentLength(URL);
     if (Length == 0)
     {
@@ -69,8 +67,12 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
         return NULL;
     }
 
-    size_t WorkerCount = Length / 1024 + (Length % 1024 != 0);
+    Log2(Profile->Logger, INFO, "Target file size: %u", Length);
+
+    size_t WorkerCount = Length / Profile->EachAllocCount + (Length % Profile->EachAllocCount != 0);
     WorkerCount = WorkerCount >= Profile->MaxThreads? Profile->MaxThreads: WorkerCount;
+
+    Log2(Profile->Logger, INFO, "Allocated %u workers", WorkerCount);
 
     const size_t Size = Length / WorkerCount;
 
@@ -78,7 +80,7 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
     Scheduler->Source             = URL;
     Scheduler->Profile            = Profile;
     Scheduler->WorkingWorkerCount = WorkerCount;
-    Scheduler->Total              =  WorkerCount;
+    Scheduler->Total              = WorkerCount;
     Scheduler->Workers            = malloc(sizeof(DownloadWorker *) * WorkerCount);
     Scheduler->WorkerThreads      = malloc(sizeof(thrd_t) * WorkerCount);
 
@@ -88,7 +90,7 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
     {
         const size_t S = From + Size >= Length? Length - From - 1: Size;
         Scheduler->Workers[Index] = InitWorker(Scheduler, Index, From, S);
-        From += S;
+        From += S - 1;
     }
 
     return Scheduler;
@@ -114,8 +116,6 @@ int EnterWorkerField(void *Argv)
 
     const LoggerCollection *Logger = Worker->Scheduler->Profile->Logger;
 
-    Log2(Logger, INFO, "Starting worker thread %u", Worker->WorkerPieceId);
-
     const size_t EachAllocCount = Worker->Scheduler->Profile->EachAllocCount;
     const char  *URL            = Worker->Scheduler->Source;
 
@@ -129,6 +129,7 @@ Retry:
         while (Worker->Scheduler->WorkingWorkerCount != Worker->WorkerPieceId + 1)
             usleep(1);
 
+        Log2(Logger, ERROR, "Thread %u exit with error(s)", Worker->WorkerPieceId);
         Worker->Scheduler->WorkingWorkerCount--;
         return -1;
     }
@@ -136,36 +137,37 @@ Retry:
     Log2(Logger, INFO, "Retry %u on worker thread %u", Retries, Worker->WorkerPieceId);
 
 Worker:
-    while (Worker->Count < Worker->Size)
+    while (Worker->Count < Worker->Size - 1)
     {
         const size_t Start    = Worker->CurrentOffset;
         size_t End            = Start + EachAllocCount;
-        End                   = End >= Worker->To? Worker->To: End;
-        Worker->CurrentOffset = End;
+        End                   = End > Worker->To? Worker->To : End;
+        const size_t Size     = End - Start;
 
-        char Range[64];
+        Log2(Logger, DEBUG, "Thread %u: %u-%u (%u / %u)", Worker->WorkerPieceId, Start, End, Worker->Count, Worker->Size);
+
+        char Range[40];
         snprintf(Range, sizeof(Range), "Range: bytes=%zu-%zu", Start, End);
         struct curl_slist *List = NULL;
         List = curl_slist_append(List, Range);
-        List = curl_slist_append(List, GIT_AGENT);
 
         char *DataStream = PerformHttp(URL, List);
         if (!DataStream)
             goto Retry;
 
-        memcpy(Worker->Buffer + (Start - Worker->From), DataStream, End - Start + 1);
-
-        Worker->Count += End - Start;
+        memcpy(Worker->Buffer + (Start - Worker->From), DataStream, Size);
+        Worker->CurrentOffset = End;
+        Worker->Count += Size;
         free(DataStream);
     }
 
     memcpy(Worker->Scheduler->Buffer + Worker->From, Worker->Buffer, Worker->Size);
+    Log2(Logger, DEBUG, "Thread %d finished, data: \n%s", Worker->WorkerPieceId, Worker->Buffer);
     while (Worker->Scheduler->WorkingWorkerCount != Worker->WorkerPieceId + 1)
         usleep(1);
 
-    Log2(Logger, INFO, "Stopping worker thread %u", Worker->WorkerPieceId);
-
     Worker->Scheduler->WorkingWorkerCount--;
+    Log2(Logger, INFO, "Thread %u exit", Worker->WorkerPieceId);
     return 0;
 }
 
