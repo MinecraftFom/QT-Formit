@@ -10,6 +10,7 @@
 #include <unistd.h>
 
 #include <api/socket.h>
+#include <git.h>
 #include <remote/download.h>
 
 static size_t GetContentLength(const char *URL);
@@ -112,9 +113,8 @@ int EnterWorkerField(void *Argv)
     DownloadWorker *Worker = Argv;
 
     const LoggerCollection *Logger = Worker->Scheduler->Profile->Logger;
-    char EnterMessage[64];
-    snprintf(EnterMessage, sizeof(EnterMessage), "Starting worker thread %zu", Worker->WorkerPieceId);
-    Log(Logger, INFO, EnterMessage);
+
+    Log2(Logger, INFO, "Starting worker thread %u", Worker->WorkerPieceId);
 
     const size_t EachAllocCount = Worker->Scheduler->Profile->EachAllocCount;
     const char  *URL            = Worker->Scheduler->Source;
@@ -125,7 +125,7 @@ Retry:
     Retries++;
     if (Retries > Worker->Scheduler->Profile->MaxRetries)
     {
-        Log(Logger, ERROR, "Reached max retries, stopping thread");
+        Log2(Logger, INFO, "Reached max retries, stopping worker thread %u", Worker->WorkerPieceId);
         while (Worker->Scheduler->WorkingWorkerCount != Worker->WorkerPieceId + 1)
             usleep(1);
 
@@ -133,9 +133,7 @@ Retry:
         return -1;
     }
 
-    char EnterMessage2[64];
-    snprintf(EnterMessage2, sizeof(EnterMessage2), "Retry %zu on worker thread %zu", Retries, Worker->WorkerPieceId);
-    Log(Logger, INFO, EnterMessage2);
+    Log2(Logger, INFO, "Retry %u on worker thread %u", Retries, Worker->WorkerPieceId);
 
 Worker:
     while (Worker->Count < Worker->Size)
@@ -149,6 +147,7 @@ Worker:
         snprintf(Range, sizeof(Range), "Range: bytes=%zu-%zu", Start, End);
         struct curl_slist *List = NULL;
         List = curl_slist_append(List, Range);
+        List = curl_slist_append(List, GIT_AGENT);
 
         char *DataStream = PerformHttp(URL, List);
         if (!DataStream)
@@ -163,6 +162,8 @@ Worker:
     memcpy(Worker->Scheduler->Buffer + Worker->From, Worker->Buffer, Worker->Size);
     while (Worker->Scheduler->WorkingWorkerCount != Worker->WorkerPieceId + 1)
         usleep(1);
+
+    Log2(Logger, INFO, "Stopping worker thread %u", Worker->WorkerPieceId);
 
     Worker->Scheduler->WorkingWorkerCount--;
     return 0;
