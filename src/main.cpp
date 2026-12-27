@@ -48,8 +48,9 @@ extern void DownloadFile(const char *File);
 int main(int Argc, char *Argv[])
 {
      // Test code
-     DownloadFile("https://raw.githubusercontent.com/nothings/stb/master/stb_image.h");
-     return 0;
+     DownloadFile("https://cdn.hotelnearmedanta.com/testfile.org/8k%2060%20fps.mp4");
+    // DownloadFile("https://raw.githubusercontent.com/nothings/stb/master/stb_image.h");
+    return 0;
 }
 
 #endif
