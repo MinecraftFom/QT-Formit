@@ -49,7 +49,7 @@ char *PerformHttp(const char *Url, struct curl_slist *Header)
     if (Res != CURLE_OK)
     {
         perror("CurlError");
-        fprintf(stderr, "Curl failed with code %d\n", Res);
+        fprintf(stderr, "Curl failed with code %d: %s\n", Res, curl_easy_strerror(Res));
         Error = "CurlError: Unable to perform curl";
         free(Mem.Memory);
         goto OnError;
@@ -100,7 +100,7 @@ char *PerformCurl(const char *Url, struct curl_slist *Header, char *Body, const 
     if (Res != CURLE_OK)
     {
         perror("CurlError");
-        fprintf(stderr, "Curl failed with code %d\n", Res);
+        fprintf(stderr, "Curl failed with code %d: %s\n", Res, curl_easy_strerror(Res));
         Error = "CurlError: Unable to perform curl";
         free(Mem.Memory);
         goto OnError;
@@ -138,7 +138,7 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
     if (Res != CURLE_OK)
     {
         perror("CurlError");
-        fprintf(stderr, "Curl failed with code %d\n", Res);
+        fprintf(stderr, "Curl failed with code %d: %s\n", Res, curl_easy_strerror(Res));
         Error = "CurlError: Unable to perform curl";
         goto OnError;
     }
