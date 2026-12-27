@@ -7,8 +7,7 @@
 #include <stddef.h>
 
 #include <git/repo.h>
-
-#include "remote/download.h"
+#include <remote/download.h>
 
 typedef struct Project                  Project;
 typedef struct ProjectDependency        ProjectDependency;
@@ -20,45 +19,33 @@ struct Project
 {
     const char      *Name;
     const char      *Path;
+    ProjectProfile  *Profile;
     GitRepoProperty *Repo;
 };
 
 struct ProjectDependency
 {
-    const char *Id;
-    const char *DownloadUrl;
+    const char    *Bin;
+    DownloadSource Source;
 };
 
 struct ProjectDependencyManager
 {
+    LoggerCollection   *Logger;
     size_t              Size;
     size_t             *IndexArray;
     ProjectDependency **Dependencies;
 };
 
-struct ProjectIDE
-{
-    const char *Name;
-    const char *BinPath;
-    const char *Cli;
-    const char *DownloadUrl;
-};
-
 struct ProjectProfile
 {
-    union
-    {
-        size_t              Count;
-        ProjectDependency **Dependencies;
-    } Dependencies;
+    const char *LaunchCli; // %s for Launch Dir
 
     union
     {
-        const char     *Name;
-        const char     *BinaryFile;
-        const char     *Cli;
-        DownloadSource *Source;
-    } IDE;
+        size_t              Size;
+        ProjectDependency **Dependencies;
+    } Dependencies;
 };
 
 // Under dev
@@ -75,6 +62,22 @@ extern "C"
 void CreateLocaleRepository(const char *TargetRepositoryURL);
 void ImportLocaleRepository(const char *LocaleRepositoryURL);
 void ImportRemoteRepository(const char *Dest, const char *RemoteRepositoryURL);
+
+void InstallDependency     (const ProjectDependencyManager *Manager, ProjectProfile *Profile, const ProjectDependency *Dependency);
+
+// Miscellaneous
+
+void                      ExtProjectDependencyManager (ProjectDependencyManager *Manager, const ProjectDependency *Dependency);
+void                      ExtProjectProfile           (ProjectProfile *Profile, const ProjectDependency *Dependency);
+void                      FreeProject                 (Project *Target);
+void                      FreeProjectDependency       (ProjectDependency *Target);
+void                      FreeProjectDependencyManager(ProjectDependencyManager *Target);
+void                      FreeProjectProfile          (ProjectProfile *Target);
+ProjectDependency        *GetDependency               (const ProjectDependencyManager *Manager, const char *BinName);
+Project                  *InitProject                 (const char *Name, const char *Path, const ProjectProfile *Profile, const GitRepoProperty *Repo);
+ProjectDependency        *InitProjectDependency       (const char *BinFile, DownloadSource Source);
+ProjectDependencyManager *InitProjectDependencyManager();
+ProjectProfile           *InitProjectProfile          (const char *LaunchCli);
 
 #ifdef __cplusplus
 }
