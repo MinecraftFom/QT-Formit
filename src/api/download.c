@@ -119,7 +119,7 @@ int EnterWorkerField(void *Argv)
     const size_t EachAllocCount = Worker->Scheduler->Profile->EachAllocCount;
     const char  *URL            = Worker->Scheduler->Source;
 
-    goto Worker;;
+    goto Worker;
 
 Retry:
     Retries++;
@@ -152,7 +152,7 @@ Worker:
 
         char *DataStream = PerformHttp(URL, List);
         if (!DataStream)
-            goto Error;
+            goto Retry;
 
         memcpy(Worker->Buffer + (Start - Worker->From), DataStream, End - Start + 1);
 
@@ -166,9 +166,6 @@ Worker:
 
     Worker->Scheduler->WorkingWorkerCount--;
     return 0;
-
-Error:
-    goto Retry;
 }
 
 char *StartDownloading(DownloadProfile *Profile, const DownloadSource Source)
