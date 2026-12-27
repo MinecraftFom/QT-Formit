@@ -13,6 +13,7 @@
 char *PerformHttp(const char *Url, struct curl_slist *Header)
 {
     char *Error;
+    char  ErrorBuf[CURL_ERROR_SIZE] = {0};
     CURL *Curl = curl_easy_init();
     if (!Curl)
     {
@@ -32,7 +33,7 @@ char *PerformHttp(const char *Url, struct curl_slist *Header)
 
     curl_easy_setopt(Curl, CURLOPT_URL,            Url);
 
-    curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
+    curl_easy_setopt(Curl, CURLOPT_ERRORBUFFER,    ErrorBuf);
     curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(Curl, CURLOPT_HTTPGET,        1L);
     curl_easy_setopt(Curl, CURLOPT_WRITEFUNCTION,  WriteCallback);
@@ -49,7 +50,7 @@ char *PerformHttp(const char *Url, struct curl_slist *Header)
     if (Res != CURLE_OK)
     {
         perror("CurlError");
-        fprintf(stderr, "Curl failed with code %d: %s\n", Res, curl_easy_strerror(Res));
+        fprintf(stderr, "Curl failed with code %d: %s\n\t%s\n", Res, curl_easy_strerror(Res), ErrorBuf);
         Error = "CurlError: Unable to perform curl";
         free(Mem.Memory);
         goto OnError;
@@ -67,6 +68,7 @@ OnError:
 char *PerformCurl(const char *Url, struct curl_slist *Header, char *Body, const char *Method)
 {
     char *Error;
+    char  ErrorBuf[CURL_ERROR_SIZE] = {0};
     CURL *Curl = curl_easy_init();
     if (!Curl)
     {
@@ -87,6 +89,7 @@ char *PerformCurl(const char *Url, struct curl_slist *Header, char *Body, const 
     curl_easy_setopt(Curl, CURLOPT_URL,            Url);
 
     curl_easy_setopt(Curl, CURLOPT_CUSTOMREQUEST,  Method);
+    curl_easy_setopt(Curl, CURLOPT_ERRORBUFFER,    ErrorBuf);
     curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
     curl_easy_setopt(Curl, CURLOPT_HTTPHEADER,     Header);
     curl_easy_setopt(Curl, CURLOPT_POSTFIELDS,     Body);
@@ -100,7 +103,7 @@ char *PerformCurl(const char *Url, struct curl_slist *Header, char *Body, const 
     if (Res != CURLE_OK)
     {
         perror("CurlError");
-        fprintf(stderr, "Curl failed with code %d: %s\n", Res, curl_easy_strerror(Res));
+        fprintf(stderr, "Curl failed with code %d: %s\n\t%s\n", Res, curl_easy_strerror(Res), ErrorBuf);
         Error = "CurlError: Unable to perform curl";
         free(Mem.Memory);
         goto OnError;
@@ -118,6 +121,7 @@ OnError:
 CURL *Perform(const char *Url, struct curl_slist *Header)
 {
     char *Error;
+    char  ErrorBuf[CURL_ERROR_SIZE] = {0};
     CURL *Curl = curl_easy_init();
     if (!Curl)
     {
@@ -127,8 +131,9 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
 
     curl_easy_setopt(Curl, CURLOPT_URL,            Url);
 
-    curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
+    curl_easy_setopt(Curl, CURLOPT_ERRORBUFFER,    ErrorBuf);
     curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
+    curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
 
     if (Header)
         curl_easy_setopt(Curl, CURLOPT_HTTPHEADER, Header);
@@ -138,7 +143,7 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
     if (Res != CURLE_OK)
     {
         perror("CurlError");
-        fprintf(stderr, "Curl failed with code %d: %s\n", Res, curl_easy_strerror(Res));
+        fprintf(stderr, "Curl failed with code %d: %s\t\n%s\n", Res, curl_easy_strerror(Res), ErrorBuf);
         Error = "CurlError: Unable to perform curl";
         goto OnError;
     }
