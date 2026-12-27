@@ -12,26 +12,26 @@ extern "C"
 {
 void DownloadFile(const char *File)
 {
-    DownloadProfile *Profile = InitProfile(4096, 0, 256);
+    DownloadProfile *Profile = InitProfile(4096, 20, 256);
 
     const DownloadSource Source = {
         .Idx = {
-            0,
-            0,
-            0,
             1,
-            0,
-            0,
-            0
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
         },
         .URL = {
-            "",
-            "",
-            "",
             File,
-            "",
-            "",
-            ""
+            File,
+            File,
+            File,
+            File,
+            File,
+            File
         }
     };
 
