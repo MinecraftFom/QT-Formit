@@ -129,7 +129,6 @@ CURL *Perform(const char *Url, struct curl_slist *Header)
 
     curl_easy_setopt(Curl, CURLOPT_NOBODY,         1L);
     curl_easy_setopt(Curl, CURLOPT_FOLLOWLOCATION, 1L);
-    curl_easy_setopt(Curl, CURLOPT_VERBOSE,        1L);
 
     if (Header)
         curl_easy_setopt(Curl, CURLOPT_HTTPHEADER, Header);
