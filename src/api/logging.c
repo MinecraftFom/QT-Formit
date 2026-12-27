@@ -1,10 +1,12 @@
 // Code written by Fom477
 // Copyright Fom477 2026
 
-#include <logging.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include <logging.h>
+#include <stdarg.h>
 
 #define GENERAL "GENERAL"
 #define GUNMU   "\033[0m"
@@ -69,7 +71,104 @@ void Log(const LoggerCollection *Loggers, const int LoggerId, const char *Messag
     snprintf(Bg, sizeof(Bg), "\033[48;2;%d;%d;%dm", BgColor.ChannelR, BgColor.ChannelG, BgColor.ChannelB);
     snprintf(Ft, sizeof(Ft), "\033[38;2;%d;%d;%dm", FtColor.ChannelR, FtColor.ChannelG, FtColor.ChannelB);
 
-    printf("%s%s[%s] [%s / %s] %s%s\n", Bg, Ft, Logger->HasPrefix? Logger->CurrentPrefix: GENERAL, Loggers->WorkerGroup, Logger->LevelName, Message, GUNMU);
+    printf("%s%s[%s] [%s / %s] %s\n%s", Bg, Ft, Logger->HasPrefix? Logger->CurrentPrefix: GENERAL, Loggers->WorkerGroup, Logger->LevelName, Message, GUNMU);
+}
+
+void Log2(const LoggerCollection *Loggers, const int LoggerId, const char *Fmt, ...)
+{
+    if (Loggers->Size <= LoggerId)
+        return; // Error
+
+    const Logger *Logger = Loggers->Loggers[LoggerId];
+
+    int BgColorHex = Logger->BackgroundColor;
+    int FtColorHex = Logger->FrontColor;
+
+    // Process (color):
+    // int color --- &color ---> int *color --- (LoggerColor *) color ---> LoggerColor *color --- *color ---> LoggerColor color
+    // Directly read the int hex as the LoggerColor, which will directly fill each channel with the correct binary data at the address
+    const LoggerColor BgColor = *(LoggerColor *) &BgColorHex;
+    const LoggerColor FtColor = *(LoggerColor *) &FtColorHex;
+
+    char Bg[64]; // Background
+    char Ft[64]; // Front
+
+    snprintf(Bg, sizeof(Bg), "\033[48;2;%d;%d;%dm", BgColor.ChannelR, BgColor.ChannelG, BgColor.ChannelB);
+    snprintf(Ft, sizeof(Ft), "\033[38;2;%d;%d;%dm", FtColor.ChannelR, FtColor.ChannelG, FtColor.ChannelB);
+
+    printf("%s%s[%s] [%s / %s] ", Bg, Ft, Logger->HasPrefix? Logger->CurrentPrefix: GENERAL, Loggers->WorkerGroup, Logger->LevelName);
+
+    size_t Index = 0;
+    size_t Argo  = 0; // Argument offset
+    va_list Args;
+    va_start(Args, Fmt);
+
+    while (Fmt[Index] != '\0')
+    {
+        const char Char = Fmt[Index];
+        if (Char == '%')
+        {
+            Index += 2;
+            switch (Fmt[Index - 1])
+            {
+                case 'c':
+                {
+                    const char Value = va_arg(Args, int);
+                    putc(Value, stdout);
+                    Argo++;
+                    continue;
+                }
+
+                case 'd':
+                {
+                    const int Value = va_arg(Args, int);
+                    printf("%d", Value);
+                    Argo++;
+                    continue;
+                }
+
+                case 'f':
+                {
+                    const double Value = va_arg(Args, double);
+                    printf("%f", Value);
+                    Argo++;
+                    continue;
+                }
+
+                case 'l':
+                {
+                    const long Value = va_arg(Args, long);
+                    printf("%ld", Value);
+                    Argo++;
+                    continue;
+                }
+
+                case 's':
+                {
+                    const char *Value = va_arg(Args, char *);
+                    puts(Value);
+                    Argo++;
+                    continue;
+                }
+
+                case 'u':
+                {
+                    const size_t Value = va_arg(Args, size_t);
+                    printf("%zu", Value);
+                    Argo++;
+                    continue;
+                }
+
+                default:
+                    Index -= 2;
+            }
+        }
+
+        putc(Char, stdout);
+        Index++;
+    }
+
+    printf("\n%s", GUNMU);
 }
 
 void RemovePrefix(const LoggerCollection *Loggers)
