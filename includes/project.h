@@ -59,7 +59,6 @@ extern "C"
 {
 #endif
 
-void CreateLocaleRepository(const char *TargetRepositoryURL);
 void ImportLocaleRepository(const char *LocaleRepositoryURL);
 void ImportRemoteRepository(const char *Dest, const char *RemoteRepositoryURL);
 
