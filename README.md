@@ -93,3 +93,20 @@ docs/              交接文档、更新日志、安全说明
 ## 许可证
 
 暂未定。
+
+
+## Contributors
+
+<a href="https://github.com/MinecraftFom/QT-Formit/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=MinecraftFom/QT-Formit" alt="Contributors" />
+</a>
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=MinecraftFom%2FQT-Formit&type=timeline&logscale=&releases=&legend=bottom-right">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=MinecraftFom/QT-Formit&type=timeline&theme=dark&logscale&legend=bottom-right" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=MinecraftFom/QT-Formit&type=timeline&logscale&legend=bottom-right" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=MinecraftFom/QT-Formit&type=timeline&logscale&legend=bottom-right" />
+ </picture>
+</a>
