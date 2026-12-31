@@ -5,9 +5,15 @@ add_custom_command(TARGET FOrMit POST_BUILD
         COMMENT "Phrase > Copy avatar presets"
 )
 
-add_custom_command(TARGET FOrMit POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_SOURCE_DIR}/resources"
-        "${CMAKE_BINARY_DIR}/resources"
-        COMMENT "Phrase > Copy default resource packs"
-)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/resources)
+
+foreach(RESOURCE_PACK IN LISTS ZIP_FILES)
+    if(IS_DIRECTORY "${RESOURCE_PACK}")
+        get_filename_component(DIRECTORY_NAME "${RESOURCE_PACK}" NAME)
+        file(ARCHIVE_CREATE
+                OUTPUT "${CMAKE_BINARY_DIR}/resources/${DIRECTORY_NAME}.zip"
+                PATHS "${RESOURCE_PACK}"
+                FORMAT zip
+        )
+    endif()
+endforeach()
