@@ -5,6 +5,7 @@
 
 #include <api/hash.h>
 #include <resource.h>
+#include <string.h>
 
 static size_t FindIndexCategory(const ResourceCategory *Category, const size_t Hash)
 {
@@ -79,11 +80,11 @@ size_t CalculateResourcePathHash(ResourcePath Path)
     return Hash;
 }
 
-ResourcePack *CreateResourcePack(ResourcePath Path, const char *DisplayName, const zip_t *ZipFile)
+ResourcePack *CreateResourcePack(const char *Name, const char *DisplayName, const zip_t *ZipFile)
 {
     ResourcePack *Pack = malloc(sizeof(ResourcePack));
     Pack->DisplayName = DisplayName;
-    Pack->Path        = Path;
+    Pack->Name        = Name;
     Pack->ZipFile     = (zip_t *) ZipFile;
 
     return Pack;
@@ -177,7 +178,7 @@ void InsertResourceLoader(ResourceLoader *Loader, const char *Category, const Re
     CategoryObject->Pack      = NewList;
     CategoryObject->IndexHash = NewIndexArray;
 
-    const size_t Hash  = CalculateResourcePathHash(Pack->Path);
+    const size_t Hash  = CalculateHash(Pack->Name);
     const size_t Index = FindIndexCategory(CategoryObject, Hash);
 
     for (size_t I = CategoryObject->Count; Index < I; I--)
@@ -190,18 +191,58 @@ void InsertResourceLoader(ResourceLoader *Loader, const char *Category, const Re
     CategoryObject->IndexHash[Index] = Hash;
 }
 
-ResourcePack *GetResourcePack(ResourceLoader *Loader, const char *Category, const ResourcePath Path)
+ResourcePack *GetResourcePack(ResourceLoader *Loader, const char *Category, const char *Name)
 {
     ResourceCategory *CategoryObject = GetOrCreateResourceCategory(Loader, Category, false);
     if (!CategoryObject)
         return NULL;
 
-    const size_t Hash  = CalculateResourcePathHash(Path);
+    const size_t Hash  = CalculateHash(Name);
     const size_t Index = FindIndexCategory(CategoryObject, Hash);
 
     ResourcePack *Pack;
-    if (CategoryObject->Count <= Index || (Pack = CategoryObject->Pack[Index]) == NULL || CalculateResourcePathHash(Pack->Path) != Hash)
+    if (CategoryObject->Count <= Index || (Pack = CategoryObject->Pack[Index]) == NULL || CalculateHash(Pack->Name) != Hash)
         return NULL;
 
     return Pack;
+}
+
+// Don't forget to free!
+char *ReadResourceFile(ResourceLoader *Loader, const char *Category, const ResourcePath Path, size_t *Size)
+{
+    char *Dup = strdup(Category);
+    char *Dir = strcat(Dup, Path.Path);
+
+    const ResourcePack *Pack = GetResourcePack(Loader, Category, Path.Owner);
+
+    zip_stat_t Stat;
+
+    if (zip_stat(Pack->ZipFile, Dir, 0, &Stat) /* != 0*/)
+        goto Error;
+
+    zip_file_t *File = zip_fopen(Pack->ZipFile, Dir, 0);
+    if (!File)
+        goto Error;
+
+    char *Buffer = malloc((Stat.size + 1) * sizeof(char)); // One extra char for '\0'
+    if (!Buffer)
+        goto Error;
+
+    const zip_int64_t ByteSize = zip_fread(File, Buffer, Stat.size);
+    if (ByteSize <= 0)
+    {
+        free(Buffer);
+        goto Error;
+    }
+
+    Buffer[ByteSize] = '\0';
+    *Size = ByteSize;
+    free(Dup);
+    free(Dir);
+    return Buffer;
+Error:
+    free(Dup);
+    free(Dir);
+    *Size = 0;
+    return NULL;
 }

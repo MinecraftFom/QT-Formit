@@ -41,8 +41,8 @@ struct ResourceLoader
 
 struct ResourcePack
 {
-    const char  *DisplayName;
-    ResourcePath Path;
+    const char *DisplayName;
+    const char *Name;
 
     zip_t *ZipFile; // Only accepts zip files
 };
@@ -54,7 +54,7 @@ extern "C"
 
 size_t CalculateResourcePathHash(ResourcePath Path);
 
-ResourcePack *CreateResourcePack(ResourcePath Path, const char *DisplayName, const zip_t *ZipFile);
+ResourcePack *CreateResourcePack(const char *Name, const char *DisplayName, const zip_t *ZipFile);
 
 ResourceCategory *InitResourceCategory(const char *TypeName);
 ResourceLoader   *InitResourceLoader();
@@ -68,8 +68,8 @@ void FreeResourceLoader  (ResourceLoader *Loader);
 void LoadResource(ResourceLoader *Loader, const char *RelPath);
 
 void          InsertResourceLoader(ResourceLoader *Loader, const char *Category, const ResourcePack *Pack, bool ForceCreate);
-ResourcePack *GetResourcePack     (ResourceLoader *Loader, const char *Category, ResourcePath Path);
-
+ResourcePack *GetResourcePack     (ResourceLoader *Loader, const char *Category, const char *Name);
+char         *ReadResourceFile    (ResourceLoader *Loader, const char *Category, ResourcePath Path, size_t *Size);
 
 #ifdef __cplusplus
 }
