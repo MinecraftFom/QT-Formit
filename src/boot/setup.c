@@ -19,9 +19,6 @@ static int Preconfiguration$SetupConfigs(FormitInstance *, StagerInstance *, Sta
 
 static int Preconfiguration$CreateDirectories(FormitInstance *, StagerInstance *, Stage *, Step *)
 {
-    if (mkdir("./assets", 0755) == -1 && errno != EEXIST)
-        return -1;
-
     if (mkdir("./avatars", 0755) == -1 && errno != EEXIST)
         return -1;
 
@@ -34,7 +31,7 @@ static int Preconfiguration$CreateDirectories(FormitInstance *, StagerInstance *
     if (mkdir("./projects", 0755) == -1 && errno != EEXIST)
         return -1;
 
-    if (mkdir("./templates", 0755) == -1 && errno != EEXIST)
+    if (mkdir("./resources", 0755) == -1 && errno != EEXIST)
         return -1;
 
     return 0;
@@ -42,9 +39,6 @@ static int Preconfiguration$CreateDirectories(FormitInstance *, StagerInstance *
 
 static int Preconfiguration$SetupDirectories(FormitInstance *Application, StagerInstance *, Stage *, Step *)
 {
-    // Assets
-    Application->Storage->AssetsFd = open("./assetes", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
-
     // Avatar
     Application->Storage->AvatarFD = open("./avatars", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 
@@ -57,8 +51,8 @@ static int Preconfiguration$SetupDirectories(FormitInstance *Application, Stager
     // Project
     Application->Storage->ProjectFD = open("./projects", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 
-    // Templates
-    Application->Storage->TemplateFD = open("./templates", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    // Resources
+    Application->Storage->ResourceFD = open("./resources", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
 
     return 0;
 }

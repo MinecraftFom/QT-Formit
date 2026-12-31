@@ -8,12 +8,11 @@ typedef struct FormitData FormitData;
 
 struct FormitData
 {
-    int AssetsFd; // Assets files
     int AvatarFD;
     int ConfigFD;
     int ProjectFD;
+    int ResourceFD;
     int StorageFD;
-    int TemplateFD;
 };
 
 #endif
