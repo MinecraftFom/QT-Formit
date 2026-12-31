@@ -3,7 +3,6 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 
-#include <api/hash.h>
 #include <assets.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -14,17 +13,8 @@
 
 #include <third_party_includes/stb_image.h>
 
-static Assets *HandleColor(char *Raw, AssetsLocation Location, size_t Size);
-static Assets *HandleImage(char *Raw, AssetsLocation Location, size_t Size);
-
-size_t CalculateLocationHash(const AssetsLocation Location)
-{
-    size_t Hash = 0;
-    Hash = CombineHash(Hash, CalculateHash(Location.Parent));
-    Hash = CombineHash(Hash, CalculateHash(Location.Category));
-    Hash = CombineHash(Hash, CalculateHash(Location.Child));
-    return Hash;
-}
+static Assets *HandleColor(char *Raw, ResourcePath Location, size_t Size);
+static Assets *HandleImage(char *Raw, ResourcePath Location, size_t Size);
 
 size_t FindIndex(const AssetsManager *Manager, const size_t Hash)
 {
@@ -41,7 +31,7 @@ size_t FindIndex(const AssetsManager *Manager, const size_t Hash)
 
 // Assets
 
-Assets *CreateAsset(const AssetsType Type, const AssetsLocation Location, void *Data)
+Assets *CreateAsset(const AssetsType Type, const ResourcePath Location, void *Data)
 {
     Assets *Asset = malloc(sizeof(Assets));
     Asset->Location = Location;
@@ -50,7 +40,7 @@ Assets *CreateAsset(const AssetsType Type, const AssetsLocation Location, void *
     return Asset;
 }
 
-Assets *CreateAssets(AssetsManager *Manager, const AssetsType Type, const AssetsLocation Location, void *Data)
+Assets *CreateAssets(AssetsManager *Manager, const AssetsType Type, const ResourcePath Location, void *Data)
 {
     Assets *Asset = CreateAsset(Type, Location, Data);
     Insert(Manager, Asset);
@@ -71,12 +61,12 @@ void FreeAssetsManager(AssetsManager *Manager)
     free(Manager);
 }
 
-Assets *Get(const AssetsManager *Manager, const AssetsLocation Location)
+Assets *Get(const AssetsManager *Manager, const ResourcePath Location)
 {
-    const size_t Hash  = CalculateLocationHash(Location);
+    const size_t Hash  = CalculateResourcePathHash(Location);
     const size_t Index = FindIndex(Manager, Hash);
     Assets *Asset = Manager->AssetSet[Index];
-    if (CalculateLocationHash(Asset->Location) != Hash)
+    if (CalculateResourcePathHash(Asset->Location) != Hash)
         return NULL;
 
     return Asset;
@@ -101,7 +91,7 @@ void Insert(AssetsManager *Manager, const Assets *Asset)
     Manager->AssetSet   = NewAssetsList;
     Manager->IndexArray = NewIndexArray;
 
-    const size_t Hash  = CalculateLocationHash(Asset->Location);
+    const size_t Hash  = CalculateResourcePathHash(Asset->Location);
     const size_t Index = FindIndex(Manager, Hash);
 
     for (size_t I = Manager->CollectedAssetsSize; Index < I; I--)
@@ -187,7 +177,7 @@ Exit:
 
 // Assets Routes
 
-AssetsRoute *CreateAssetsRoute(const char *FilePath, const AssetsType Type, const AssetsLocation Location)
+AssetsRoute *CreateAssetsRoute(const char *FilePath, const AssetsType Type, const ResourcePath Location)
 {
     AssetsRoute *Route = malloc(sizeof(AssetsRoute));
     Route->FilePath = FilePath;
@@ -196,7 +186,7 @@ AssetsRoute *CreateAssetsRoute(const char *FilePath, const AssetsType Type, cons
     return Route;
 }
 
-AssetsRoute *CreateAssetsRoutes(AssetsSchedule *Scheduler, const char *FilePath, const AssetsType Type, const AssetsLocation Location)
+AssetsRoute *CreateAssetsRoutes(AssetsSchedule *Scheduler, const char *FilePath, const AssetsType Type, const ResourcePath Location)
 {
     AssetsRoute *Route = CreateAssetsRoute(FilePath, Type, Location);
     InsertAssetsRoute(Scheduler, Route);
@@ -212,7 +202,7 @@ void FreeAssetsSchedule(AssetsSchedule *Scheduler)
     free(Scheduler);
 }
 
-inline Assets *HandleColor(char *Raw, const AssetsLocation Location, const size_t Size)
+inline Assets *HandleColor(char *Raw, const ResourcePath Location, const size_t Size)
 {
     json_object *JsonObject = json_tokener_parse(Raw);
     if (!JsonObject)
@@ -285,7 +275,7 @@ inline Assets *HandleColor(char *Raw, const AssetsLocation Location, const size_
     return CreateAsset(COLOR, Location, Colors);
 }
 
-inline Assets *HandleImage(char *Raw, const AssetsLocation Location, const size_t Size)
+inline Assets *HandleImage(char *Raw, const ResourcePath Location, const size_t Size)
 {
     int W, H, N;
     unsigned char *PixelData = stbi_load_from_memory((stbi_uc *) Raw, (int) Size, &W, &H, &N, 4); // Always 4 channels

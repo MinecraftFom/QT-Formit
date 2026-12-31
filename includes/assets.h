@@ -5,13 +5,13 @@
 #define FORMIT_ASSETS 1
 
 #include <logging.h>
+#include <resource.h>
 
 #ifndef __cplusplus
 typedef enum   AssetsType     AssetsType;
 #endif
 
 typedef struct Assets         Assets;
-typedef struct AssetsLocation AssetsLocation;
 typedef struct AssetsManager  AssetsManager;
 typedef struct AssetsRoute    AssetsRoute;
 typedef struct AssetsSchedule AssetsSchedule;
@@ -23,15 +23,6 @@ enum AssetsType
 {
     COLOR,
     IMAGE
-};
-
-// Pathlike object
-// Path: ${Parent}/${Category}/${Child}
-struct AssetsLocation
-{
-    const char *Parent;
-    const char *Category;
-    const char *Child;
 };
 
 struct AssetsManager
@@ -51,7 +42,7 @@ struct AssetsRoute
     const char    *FilePath; // Relative
 
     AssetsType     Type;
-    AssetsLocation Location;
+    ResourcePath   Location;
 };
 
 struct AssetsSchedule
@@ -65,7 +56,7 @@ struct AssetsSchedule
 struct Assets
 {
     AssetsType     Type;
-    AssetsLocation Location;
+    ResourcePath   Location;
     void          *Data;
 };
 
@@ -86,23 +77,25 @@ struct AssetsImage
 extern "C"
 {
 #endif
-size_t  CalculateLocationHash(AssetsLocation Location);
-size_t  FindIndex            (const AssetsManager *Manager, size_t Hash);
+size_t  FindIndex        (const AssetsManager *Manager, size_t Hash);
 
 // Assets
-Assets *CreateAsset          (AssetsType Type, AssetsLocation Location, void *Data);
-Assets *CreateAssets         (AssetsManager *Manager, AssetsType Type, AssetsLocation Location, void *Data);
-void    FreeAssetsManager    (AssetsManager *Manager);
-Assets *Get                  (const AssetsManager *Manager, AssetsLocation Location);
-void    Insert               (AssetsManager *Manager, const Assets *Assets);
+Assets *CreateAsset      (AssetsType Type, ResourcePath Location, void *Data);
+Assets *CreateAssets     (AssetsManager *Manager, AssetsType Type, ResourcePath Location, void *Data);
+void    FreeAssetsManager(AssetsManager *Manager);
+Assets *Get              (const AssetsManager *Manager, ResourcePath Location);
+void    Insert           (AssetsManager *Manager, const Assets *Assets);
 
-void    Load                 (AssetsManager *Manager, const AssetsRoute *Route);
+void    Load             (AssetsManager *Manager, const AssetsRoute *Route);
 
 // Assets Routes
-AssetsRoute *CreateAssetsRoute (const char *FilePath, AssetsType Type, AssetsLocation Location);
-AssetsRoute *CreateAssetsRoutes(AssetsSchedule *Scheduler, const char *FilePath, AssetsType Type, AssetsLocation Location);
+AssetsRoute *CreateAssetsRoute (const char *FilePath, AssetsType Type, ResourcePath Location);
+AssetsRoute *CreateAssetsRoutes(AssetsSchedule *Scheduler, const char *FilePath, AssetsType Type, ResourcePath Location);
 void         FreeAssetsSchedule(AssetsSchedule *Scheduler);
 void         InsertAssetsRoute (AssetsSchedule *Scheduler, const AssetsRoute *Route);
+
+// Assets Scheduler
+AssetsSchedule *StartScheduler(const AssetsManager *Parent);
 
 // Initialization
 AssetsManager  *InitAssetsManager(int Fd);
