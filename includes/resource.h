@@ -67,7 +67,9 @@ void FreeResourceLoader  (ResourceLoader *Loader);
 
 void LoadResource(ResourceLoader *Loader, const char *RelPath);
 
-void InsertResourceLoader(ResourceLoader *Loader, const char *Category, const ResourcePack *Pack, bool ForceCreate);
+void          InsertResourceLoader(ResourceLoader *Loader, const char *Category, const ResourcePack *Pack, bool ForceCreate);
+ResourcePack *GetResourcePack     (ResourceLoader *Loader, const char *Category, ResourcePath Path);
+
 
 #ifdef __cplusplus
 }

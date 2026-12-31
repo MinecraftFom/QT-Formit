@@ -189,3 +189,19 @@ void InsertResourceLoader(ResourceLoader *Loader, const char *Category, const Re
     CategoryObject->Pack[Index]      = (ResourcePack *) Pack;
     CategoryObject->IndexHash[Index] = Hash;
 }
+
+ResourcePack *GetResourcePack(ResourceLoader *Loader, const char *Category, const ResourcePath Path)
+{
+    ResourceCategory *CategoryObject = GetOrCreateResourceCategory(Loader, Category, false);
+    if (!CategoryObject)
+        return NULL;
+
+    const size_t Hash  = CalculateResourcePathHash(Path);
+    const size_t Index = FindIndexCategory(CategoryObject, Hash);
+
+    ResourcePack *Pack;
+    if (CategoryObject->Count <= Index || (Pack = CategoryObject->Pack[Index]) == NULL || CalculateResourcePathHash(Pack->Path) != Hash)
+        return NULL;
+
+    return Pack;
+}
