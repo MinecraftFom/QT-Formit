@@ -6,6 +6,71 @@
 #include <api/hash.h>
 #include <resource.h>
 
+static size_t FindIndexCategory(const ResourceCategory *Category, const size_t Hash)
+{
+    size_t Left = 0, Right = Category->Count, Mid;
+
+    while (Mid = Left + (Right - Left) / 2, Left < Right)
+        if (Category->IndexHash[Mid] < Hash)
+            Left = Mid + 1;
+        else
+            Right = Mid;
+
+    return Left;
+}
+
+static size_t FindIndexLoader(const ResourceLoader *Loader, const size_t Hash)
+{
+    size_t Left = 0, Right = Loader->Count, Mid;
+
+    while (Mid = Left + (Right - Left) / 2, Left < Right)
+        if (Loader->IndexHash[Mid] < Hash)
+            Left = Mid + 1;
+        else
+            Right = Mid;
+
+    return Left;
+}
+
+static ResourceCategory *GetOrCreateResourceCategory(ResourceLoader *Loader, const char *Category, const bool ForceCreate)
+{
+    const size_t Hash     = CalculateHash(Category);
+    const size_t Location = FindIndexLoader(Loader, Hash);
+    ResourceCategory *CategoryObject;
+    if (Location < Loader->Count && (CategoryObject = Loader->Categories[Location]) != NULL && CalculateHash(CategoryObject->TypeName) == Hash)
+        return CategoryObject;
+
+    if (!ForceCreate)
+        return NULL;
+
+    Loader->Count++;
+    ResourceCategory **List       = Loader->Categories;
+    size_t            *IndexArray = Loader->IndexHash;
+
+    ResourceCategory **NewList       = realloc(List, Loader->Count * sizeof(ResourceCategory *));
+    size_t            *NewIndexArray = realloc(IndexArray, Loader->Count * sizeof(size_t));
+
+    if (!NewList || !NewIndexArray)
+    {
+        Log(Loader->Logger, FATAL, "OOM: Out of memory");
+        Loader->Count--;
+        return NULL;
+    }
+
+    Loader->Categories = NewList;
+    Loader->IndexHash  = NewIndexArray;
+
+    for (size_t I = Loader->Count; Location < I; I--)
+    {
+        Loader->IndexHash[I]  = Loader->IndexHash[I - 1];
+        Loader->Categories[I] = Loader->Categories[I - 1];
+    }
+
+    Loader->IndexHash[Location]  = Hash;
+    Loader->Categories[Location] = InitResourceCategory(Category);
+    return Loader->Categories[Location];
+}
+
 size_t CalculateResourcePathHash(ResourcePath Path)
 {
     size_t Hash = 0;
@@ -72,4 +137,55 @@ void FreeResourceLoader(ResourceLoader *Loader)
     free(Loader->Categories);
     free(Loader->IndexHash);
     free(Loader);
+}
+
+void LoadResource(ResourceLoader *Loader, const char *RelPath)
+{
+    int Err = 0;
+    zip_t *ZipFile = zip_open(RelPath, ZIP_RDONLY, &Err);
+    if (!ZipFile)
+    {
+        zip_error_t Error;
+        zip_error_init_with_code(&Error, Err);
+        Log2(Loader->Logger, ERROR, "Failed to load zip %s: \n%s", RelPath, zip_error_strerror(&Error));
+        return;
+    }
+
+
+}
+
+void InsertResourceLoader(ResourceLoader *Loader, const char *Category, const ResourcePack *Pack, const bool ForceCreate)
+{
+    ResourceCategory *CategoryObject = GetOrCreateResourceCategory(Loader, Category, ForceCreate);
+    if (CategoryObject)
+        return; // The error has already been printed
+
+    CategoryObject->Count++;
+    ResourcePack **List       = CategoryObject->Pack;
+    size_t        *IndexArray = CategoryObject->IndexHash;
+
+    ResourcePack **NewList       = realloc(List, CategoryObject->Count * sizeof(ResourcePack *));
+    size_t        *NewIndexArray = realloc(IndexArray, CategoryObject->Count * sizeof(size_t));
+
+    if (!NewList || !NewIndexArray)
+    {
+        Log(Loader->Logger, FATAL, "OOM: Out of memory");
+        CategoryObject->Count--;
+        return;
+    }
+
+    CategoryObject->Pack      = NewList;
+    CategoryObject->IndexHash = NewIndexArray;
+
+    const size_t Hash  = CalculateResourcePathHash(Pack->Path);
+    const size_t Index = FindIndexCategory(CategoryObject, Hash);
+
+    for (size_t I = CategoryObject->Count; Index < I; I--)
+    {
+        CategoryObject->IndexHash[I] = CategoryObject->IndexHash[I - 1];
+        CategoryObject->Pack[I]      = CategoryObject->Pack[I - 1];
+    }
+
+    CategoryObject->Pack[Index]      = (ResourcePack *) Pack;
+    CategoryObject->IndexHash[Index] = Hash;
 }
