@@ -36,7 +36,7 @@ struct ResourceLoader
 
     size_t             Count;
     size_t            *IndexHash; // Index
-    ResourceCategory **Pack;      // Resource packs
+    ResourceCategory **Categories;
 };
 
 struct ResourcePack
@@ -53,6 +53,16 @@ extern "C"
 #endif
 
 size_t CalculateResourcePathHash(ResourcePath Path);
+
+ResourcePack *CreateResourcePack(ResourcePath Path, const char *DisplayName, const zip_t *ZipFile);
+
+ResourceCategory *InitResourceCategory(const char *TypeName);
+ResourceLoader   *InitResourceLoader();
+
+void FreeResourcePack    (ResourcePack *Pack);
+
+void FreeResourceCategory(ResourceCategory *Category);
+void FreeResourceLoader  (ResourceLoader *Loader);
 
 #ifdef __cplusplus
 }
