@@ -1,11 +1,15 @@
 // Code written by Fom477
 // Copyright Fom477 2026 - 2027
 
+#include <json_object.h>
+#include <json_tokener.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <api/hash.h>
 #include <resource.h>
-#include <string.h>
+
+char *ReadFromPath(zip_t *ZipFile, const char *Path, size_t *Size);
 
 static size_t FindIndexCategory(const ResourceCategory *Category, const size_t Hash)
 {
@@ -152,7 +156,48 @@ void LoadResource(ResourceLoader *Loader, const char *RelPath)
         return;
     }
 
+    size_t Size = 0;
+    char *Announcing = ReadFromPath(ZipFile, "./resource_pack.fpi", &Size); // Fpi = formit pack info
 
+    if (Announcing == NULL || Size == 0)
+    {
+        zip_close(ZipFile); // Invalid file
+        return;
+    }
+
+    json_object *JsonObject = json_tokener_parse(Announcing);
+    json_object *DisplayNameObject;
+    json_object *NameObject;
+    json_object *FieldsObject;
+
+    const char *DisplayName;
+    const char *Name;
+
+    json_object_object_get_ex(JsonObject, "display_name", &DisplayNameObject);
+    json_object_object_get_ex(JsonObject, "name",         &NameObject);
+    json_object_object_get_ex(JsonObject, "fields",       &FieldsObject);
+
+    if (DisplayNameObject && NameObject && FieldsObject && (DisplayName = json_object_get_string(DisplayNameObject)) != NULL && (Name = json_object_get_string(NameObject)) != NULL)
+    {
+        const ResourcePack *Pack = CreateResourcePack(Name, DisplayName, ZipFile);
+        InsertResourceLoader(Loader, "general", Pack, true);
+
+        for (size_t Index = 0; Index < json_object_array_length(FieldsObject); Index++)
+        {
+            json_object *CategoryObject = json_object_array_get_idx(FieldsObject, Index);
+            if (!CategoryObject)
+                continue;
+
+            const char *Category = json_object_get_string(CategoryObject);
+            if (!Category)
+                continue;
+
+            InsertResourceLoader(Loader, Category, Pack, true);
+        }
+    }
+
+    json_object_put(JsonObject);
+    free(Announcing); // Free
 }
 
 void InsertResourceLoader(ResourceLoader *Loader, const char *Category, const ResourcePack *Pack, const bool ForceCreate)
@@ -215,12 +260,20 @@ char *ReadResourceFile(ResourceLoader *Loader, const char *Category, const Resou
 
     const ResourcePack *Pack = GetResourcePack(Loader, Category, Path.Owner);
 
+    char *Data = ReadFromPath(Pack->ZipFile, Dir, Size);
+    free(Dup);
+    free(Dir);
+    return Data;
+}
+
+char *ReadFromPath(zip_t *ZipFile, const char *Path, size_t *Size)
+{
     zip_stat_t Stat;
 
-    if (zip_stat(Pack->ZipFile, Dir, 0, &Stat) /* != 0*/)
+    if (zip_stat(ZipFile, Path, 0, &Stat) /* != 0*/)
         goto Error;
 
-    zip_file_t *File = zip_fopen(Pack->ZipFile, Dir, 0);
+    zip_file_t *File = zip_fopen(ZipFile, Path, 0);
     if (!File)
         goto Error;
 
@@ -237,12 +290,9 @@ char *ReadResourceFile(ResourceLoader *Loader, const char *Category, const Resou
 
     Buffer[ByteSize] = '\0';
     *Size = ByteSize;
-    free(Dup);
-    free(Dir);
     return Buffer;
+
 Error:
-    free(Dup);
-    free(Dir);
     *Size = 0;
     return NULL;
 }
