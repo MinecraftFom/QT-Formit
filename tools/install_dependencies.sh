@@ -5,6 +5,7 @@ sudo apt install -y \
   build-essential \
   libcurl4-openssl-dev \
   libjson-c-dev \
+  libzip-dev \
   qt6-*-dev
 
 cd ../includes/third_party_includes
