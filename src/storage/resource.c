@@ -9,7 +9,28 @@
 #include <api/hash.h>
 #include <resource.h>
 
-char *ReadFromPath(zip_t *ZipFile, const char *Path, size_t *Size);
+static char *ReadFromPath(zip_t *ZipFile, const char *Path, size_t *Size);
+
+static bool DirectoryCheck(const char *FilePath)
+{
+    const size_t Length = strlen(FilePath);
+    return FilePath[Length - 1] == '/';
+}
+
+static bool FileCheck(const char *FilePath)
+{
+    return !DirectoryCheck(FilePath) && strchr(FilePath, '/') == NULL;
+}
+
+static bool SubfileCheck(const char *FilePath, const char *Parent)
+{
+    const size_t Length = strlen(Parent);
+    if (strncmp(FilePath, Parent, Length) != 0) return 0;
+
+    const char *Rest = FilePath + Length; // Move to the current offset
+
+    return *Rest != '\0' && !DirectoryCheck(Rest) && strchr(Rest, '/') == NULL;
+}
 
 static size_t FindIndexCategory(const ResourceCategory *Category, const size_t Hash)
 {
@@ -84,6 +105,14 @@ size_t CalculateResourcePathHash(ResourcePath Path)
     return Hash;
 }
 
+ResourceDirectory *CreateResourceDirectory()
+{
+    ResourceDirectory *Directory = malloc(sizeof(ResourceDirectory));
+    Directory->SubFiles          = 0;
+    Directory->FilePath          = malloc(sizeof(char *));
+    return Directory;
+}
+
 ResourcePack *CreateResourcePack(const char *Name, const char *DisplayName, const zip_t *ZipFile)
 {
     ResourcePack *Pack = malloc(sizeof(ResourcePack));
@@ -114,6 +143,15 @@ ResourceLoader *InitResourceLoader()
     Loader->IndexHash  = malloc(sizeof(size_t));
     Loader->Categories = malloc(sizeof(ResourceCategory));
     return Loader;
+}
+
+void FreeResourceDirectory(ResourceDirectory *Directory)
+{
+    for (size_t Index = 0; Index < Directory->SubFiles; Index++)
+        free(Directory->FilePath[Index]);
+
+    free(Directory->FilePath);
+    free(Directory);
 }
 
 void FreeResourcePack(ResourcePack *Pack)
@@ -157,7 +195,7 @@ void LoadResource(ResourceLoader *Loader, const char *RelPath)
     }
 
     size_t Size = 0;
-    char *Announcing = ReadFromPath(ZipFile, "./resource_pack.fpi", &Size); // Fpi = formit pack info
+    char *Announcing = ReadFromPath(ZipFile, "/resource_pack.fpi", &Size); // Fpi = formit pack info
 
     if (Announcing == NULL || Size == 0)
     {
@@ -255,15 +293,99 @@ ResourcePack *GetResourcePack(ResourceLoader *Loader, const char *Category, cons
 // Don't forget to free!
 char *ReadResourceFile(ResourceLoader *Loader, const char *Category, const ResourcePath Path, size_t *Size)
 {
-    char *Dup = strdup(Category);
-    char *Dir = strcat(Dup, Path.Path);
+    const size_t S = strlen(Category) + strlen(Path.Path) + 3;
+    char *Pth = malloc(S);
+    snprintf(Pth, S, "/%s/%s", Category, Path.Path);
 
     const ResourcePack *Pack = GetResourcePack(Loader, Category, Path.Owner);
 
-    char *Data = ReadFromPath(Pack->ZipFile, Dir, Size);
-    free(Dup);
-    free(Dir);
+    char *Data = ReadFromPath(Pack->ZipFile, Pth, Size);
+    free(Pth);
     return Data;
+}
+
+ResourceDirectory *IterResources(const ResourceLoader *Loader, const char *Category, const char *Prefix, const bool Recursive)
+{
+    ResourceCategory *CategoryObject = GetOrCreateResourceCategory((ResourceLoader *) Loader /* When restricting 'false', this won't happen */, Category, false);
+    ResourceDirectory *Directory = CreateResourceDirectory();
+    size_t Size = 0;
+
+    const size_t S = strlen(Category) + strlen(Prefix) + 3;
+    char *Pth = malloc(S);
+    if (!Pth)
+        goto Finish2;
+
+    snprintf(Pth, S, "/%s/%s", Category, Prefix);
+
+    if (!Directory)
+        goto Finish;
+
+    if (Recursive)
+        goto _Recursive;
+
+    goto _Irrecursive;
+
+_Recursive:
+
+    for (size_t Index = 0; Index < CategoryObject->Count; Index++)
+    {
+        const ResourcePack *Pack  = CategoryObject->Pack[Index];
+        const zip_t        *Zip   = Pack->ZipFile;
+        const zip_int64_t   Count = zip_get_num_entries((zip_t *) Zip, 0);
+
+        Directory->SubFiles += Count;
+        char     **NewFiles  = realloc(Directory->FilePath, sizeof(char *) * Directory->SubFiles);
+        if (!NewFiles)
+            continue; // Go through the whole loop in prevention of data loss. Note (Fom477): Perhaps just a failed attempt. I can't risk the information loss
+
+        Directory->FilePath  = NewFiles;
+
+        const size_t PrefixLength = strlen(Pth);
+
+        for (zip_int64_t JIndex = 0; JIndex < Count; JIndex++)
+        {
+            const char *Name = zip_get_name((zip_t *) Zip, JIndex, 0);
+            if (!Name || !SubfileCheck(Name, Pth)) continue;
+
+            if (PrefixLength > 0 && (strncmp(Name, Pth, PrefixLength) != 0 || Name[PrefixLength] == '\0')) continue;
+
+            Directory->FilePath[Size] = strdup(Name);
+            Size++;
+        }
+    }
+
+    goto Finish;
+
+_Irrecursive:
+
+    for (size_t Index = 0; Index < CategoryObject->Count; Index++)
+    {
+        const ResourcePack *Pack  = CategoryObject->Pack[Index];
+        const zip_t        *Zip   = Pack->ZipFile;
+        const zip_int64_t   Count = zip_get_num_entries((zip_t *) Zip, 0);
+
+        Directory->SubFiles += Count;
+        char     **NewFiles  = realloc(Directory->FilePath, sizeof(char *) * Directory->SubFiles);
+        if (!NewFiles)
+            continue; // Go through the whole loop in prevention of data loss. Note (Fom477): Perhaps just a failed attempt. I can't risk the information loss
+
+        Directory->FilePath  = NewFiles;
+
+        for (zip_int64_t JIndex = 0; JIndex < Count; JIndex++) // We have jindex after index!
+        {
+            const char *Name = zip_get_name((zip_t *) Zip, Index, 0);
+
+            if (!Name || !FileCheck(Name) || !SubfileCheck(Name, Pth)) continue; // Testifies the legality of 'Name'
+
+            Directory->FilePath[Size] = strdup(Name);
+            Size++;
+        }
+    }
+
+Finish:
+    free(Pth);
+Finish2:
+    return Directory;
 }
 
 char *ReadFromPath(zip_t *ZipFile, const char *Path, size_t *Size)

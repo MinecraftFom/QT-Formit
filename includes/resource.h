@@ -10,9 +10,11 @@
 
 typedef struct ResourcePath ResourcePath;
 
-typedef struct ResourceCategory ResourceCategory;
-typedef struct ResourceLoader   ResourceLoader;
-typedef struct ResourcePack     ResourcePack;
+typedef struct ResourceCategory  ResourceCategory;
+typedef struct ResourceLoader    ResourceLoader;
+
+typedef struct ResourceDirectory ResourceDirectory;
+typedef struct ResourcePack      ResourcePack;
 
 struct ResourcePath
 {
@@ -39,6 +41,12 @@ struct ResourceLoader
     ResourceCategory **Categories;
 };
 
+struct ResourceDirectory
+{
+    size_t SubFiles;
+    char **FilePath;
+};
+
 struct ResourcePack
 {
     const char *DisplayName;
@@ -54,22 +62,25 @@ extern "C"
 
 size_t CalculateResourcePathHash(ResourcePath Path);
 
-ResourcePack *CreateResourcePack(const char *Name, const char *DisplayName, const zip_t *ZipFile);
+ResourceDirectory *CreateResourceDirectory();
+ResourcePack      *CreateResourcePack     (const char *Name, const char *DisplayName, const zip_t *ZipFile);
 
 ResourceCategory *InitResourceCategory(const char *TypeName);
 ResourceLoader   *InitResourceLoader();
 
-void FreeResourcePack    (ResourcePack *Pack);
+void FreeResourceDirectory(ResourceDirectory *Directory);
+void FreeResourcePack     (ResourcePack *Pack);
 
-void FreeResourceCategory(ResourceCategory *Category);
-void FreeResourceLoader  (ResourceLoader *Loader);
-
+void FreeResourceCategory (ResourceCategory *Category);
+void FreeResourceLoader   (ResourceLoader *Loader);
 
 void LoadResource(ResourceLoader *Loader, const char *RelPath);
 
 void          InsertResourceLoader(ResourceLoader *Loader, const char *Category, const ResourcePack *Pack, bool ForceCreate);
 ResourcePack *GetResourcePack     (ResourceLoader *Loader, const char *Category, const char *Name);
 char         *ReadResourceFile    (ResourceLoader *Loader, const char *Category, ResourcePath Path, size_t *Size);
+
+ResourceDirectory *IterResources(const ResourceLoader *Loader, const char *Category, const char *Prefix, bool Recursive);
 
 #ifdef __cplusplus
 }
