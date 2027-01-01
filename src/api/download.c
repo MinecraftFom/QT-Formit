@@ -46,7 +46,7 @@ DownloadProfile *InitProfile(const size_t EachAllocCount, const size_t MaxRetrie
     return Profile;
 }
 
-DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource Source)
+DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource Source, size_t *Size)
 {
     if (!Profile || !Profile->EachAllocCount || !Profile->MaxThreads)
         return NULL; // Checks whether the profile is legal or not
@@ -69,12 +69,13 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
 
     Log2(Profile->Logger, INFO, "Target file size: %u", Length);
 
+    *Size = Length;
     size_t WorkerCount = Length / Profile->EachAllocCount + (Length % Profile->EachAllocCount != 0);
     WorkerCount = WorkerCount >= Profile->MaxThreads? Profile->MaxThreads: WorkerCount;
 
     Log2(Profile->Logger, INFO, "Allocated %u workers", WorkerCount);
 
-    const size_t Size = Length / WorkerCount;
+    const size_t Size2 = Length / WorkerCount;
 
     DownloadScheduler *Scheduler = malloc(sizeof(DownloadScheduler) + sizeof(char) * Length);
     Scheduler->Source             = URL;
@@ -88,7 +89,7 @@ DownloadScheduler *InitScheduler(DownloadProfile *Profile, const DownloadSource 
 
     for (int Index = 0; Index < WorkerCount; Index++)
     {
-        const size_t S = From + Size >= Length? Length - From - 1: Size;
+        const size_t S = From + Size2 >= Length? Length - From - 1: Size2;
         Scheduler->Workers[Index] = InitWorker(Scheduler, Index, From, S);
         From += S - 1;
     }
@@ -171,9 +172,9 @@ Worker:
     return 0;
 }
 
-char *StartDownloading(DownloadProfile *Profile, const DownloadSource Source)
+char *StartDownloading(DownloadProfile *Profile, const DownloadSource Source, size_t *Size)
 {
-    DownloadScheduler *Scheduler = InitScheduler(Profile, Source);
+    DownloadScheduler *Scheduler = InitScheduler(Profile, Source, Size);
     if (!Scheduler)
         return NULL;
 
