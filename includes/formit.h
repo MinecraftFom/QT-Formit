@@ -8,12 +8,14 @@
 #include <data.h>
 #include <git.h>
 #include <logging.h>
+#include <remote/download.h>
 #include <stage.h>
 
 typedef struct FormitInstance FormitInstance; // Added keyword 'struct' for c capability
 
 typedef Appearance       FormitAppearance;
 typedef GitClientInfo    FormitClient;
+typedef DownloadProfile  FormitDownloader;
 typedef GitUserAuth      FormitGit;
 typedef LoggerCollection FormitLogger;
 typedef StagerInstance   FormitStager;
@@ -26,6 +28,7 @@ struct FormitInstance
 
     FormitAppearance *AppearanceSettings;
     FormitClient      ClientInfo;
+    FormitDownloader *DownloadProfile;
     FormitGit        *GitUser;
     FormitLogger     *Logger;
     FormitStager     *Stager;

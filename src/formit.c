@@ -22,6 +22,7 @@ FormitInstance *InitInstance()
 
     Instance->AppearanceSettings = CreateAppearanceDataDefault();
     Instance->ClientInfo         = GetGitClientInfo();
+    Instance->DownloadProfile    = InitProfile(1024 * 1024, 20, 256); // Default
     Instance->GitUser            = malloc(sizeof(FormitGit)); // Left unassigned for load
     Instance->Logger             = InitLoggerDefault("Formit (Main)");
     Instance->Stager             = InitStages();
@@ -34,6 +35,7 @@ FormitInstance *InitInstance()
 void FreeFormit(FormitInstance *Instance)
 {
     FreeAppearanceData(Instance->AppearanceSettings);
+    FreeDownloadProfile(Instance->DownloadProfile);
     free(Instance->GitUser);
     FreeLogger(Instance->Logger);
     FreeStager(Instance->Stager);
